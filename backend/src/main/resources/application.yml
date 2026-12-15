@@ -1,0 +1,39 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: diagram-interaction-system
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/dics?useSSL=false&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      # update for v1 skeleton/dev; switch to `validate` + Flyway/Liquibase migrations in production.
+      ddl-auto: ${DB_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    # HS256 secret (>= 32 bytes). ALWAYS override via env in production.
+    secret: ${JWT_SECRET:dev-only-change-me-in-production-0123456789abcdef}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    org.hibernate.SQL: warn
