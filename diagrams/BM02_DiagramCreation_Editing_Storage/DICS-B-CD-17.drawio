@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
+  <diagram name="CD-17 Communication v2" id="cd17comm">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="CD-17 Import Diagram (v2) — UC-15 — Actor: Editor (DEC-08)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="1400" height="30" as="geometry" /></mxCell>
+        <mxCell id="3" value="Actor: Editor" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="120" width="200" height="70" as="geometry" /></mxCell>
+        <mxCell id="4" value="«boundary»&#10;DiagramEditorPage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="290" y="120" width="230" height="70" as="geometry" /></mxCell>
+        <mxCell id="5" value="«control»&#10;DiagramEditorController /&#10;CanvasController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="580" y="120" width="250" height="70" as="geometry" /></mxCell>
+        <mxCell id="6" value="«control»&#10;DiagramTypeRegistry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="890" y="120" width="230" height="70" as="geometry" /></mxCell>
+        <mxCell id="7" value="«entity»&#10;Diagram" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1180" y="120" width="230" height="70" as="geometry" /></mxCell>
+        <mxCell id="8" value="«control»&#10;AutoSaveService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="580" y="340" width="230" height="70" as="geometry" /></mxCell>
+        <mxCell id="20" value="1. importFile(file)" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.2;entryX=0;entryY=0.2;" edge="1" parent="1" source="3" target="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="21" value="2. importContent(content)" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.2;entryX=0;entryY=0.2;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="22" value="3. validateAgainstRules(schema, diagramType)" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="23" value="4. schema valid?" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="6" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="24" value="5. applyImportedContent()" style="html=1;endArrow=classic;startArrow=none;exitX=0;exitY=0.8;entryX=1;entryY=0.8;" edge="1" parent="1" source="7" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="25" value="6. autoSave(content) — no version (BR-17)" style="html=1;endArrow=classic;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="5" target="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="30" value="Notes / Alt-flow / State impact" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;align=left;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="470" width="1380" height="180" as="geometry" /></mxCell>
+        <mxCell id="31" value="Import validates Diagram Content Schema first, then diagram-type rules via DiagramTypeRegistry.validateAgainstRules(schema, diagramType) (DEC-08).&#10;Alt: wrong schema or type-rule violation - import rejected with message; current Diagram.content untouched (no partial apply).&#10;Import is NOT a version: AutoSave persists content only, never creates a DiagramVersion (BR-17).&#10;State impact: STD-04 Clean -&gt; Dirty (imported change pending) -&gt; Saving -&gt; Clean." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;" vertex="1" parent="1"><mxGeometry x="50" y="505" width="1340" height="120" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="CD-17 Sequence" id="cd17seq">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="CD-17 Sequence Diagram (companion to Communication v2)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="1200" height="30" as="geometry" /></mxCell>
+        <mxCell id="103" value="Editor" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="60" width="170" height="50" as="geometry" /></mxCell>
+        <mxCell id="104" value="DiagramEditorPage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="260" y="60" width="210" height="50" as="geometry" /></mxCell>
+        <mxCell id="105" value="DiagramEditorController / CanvasController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="530" y="60" width="260" height="50" as="geometry" /></mxCell>
+        <mxCell id="106" value="DiagramTypeRegistry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="850" y="60" width="210" height="50" as="geometry" /></mxCell>
+        <mxCell id="107" value="Diagram" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1120" y="60" width="190" height="50" as="geometry" /></mxCell>
+        <mxCell id="108" value="AutoSaveService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="530" y="340" width="220" height="50" as="geometry" /></mxCell>
+        <mxCell id="113" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="110" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="114" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="360" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="115" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="655" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="116" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="950" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="117" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="1210" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="118" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="635" y="390" width="10" height="420" as="geometry" /></mxCell>
+        <mxCell id="120" value="1. importFile(file)" style="html=1;endArrow=classic;exitX=1;exitY=0.05;entryX=0;entryY=0.05;" edge="1" parent="1" source="113" target="114"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="121" value="2. importContent(content)" style="html=1;endArrow=classic;exitX=1;exitY=0.12;entryX=0;entryY=0.12;" edge="1" parent="1" source="114" target="115"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="122" value="3. validateAgainstRules(schema, diagramType)" style="html=1;endArrow=classic;exitX=1;exitY=0.19;entryX=0;entryY=0.19;" edge="1" parent="1" source="115" target="116"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="123" value="4. schema valid and type rules ok" style="html=1;endArrow=classic;exitX=1;exitY=0.26;entryX=0;entryY=0.26;" edge="1" parent="1" source="116" target="117"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="124" value="5. applyImportedContent()" style="html=1;dashed=1;endArrow=classic;exitX=0;exitY=0.33;entryX=1;entryY=0.33;" edge="1" parent="1" source="117" target="115"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="125" value="6. autoSave(content)" style="html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="115" target="108"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="140" value="alt [wrong schema or type-rule violation]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;align=left;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="800" y="500" width="510" height="120" as="geometry" /></mxCell>
+        <mxCell id="141" value="Registry rejects. EditorController returns error message; Diagram.content untouched, no AutoSave triggered." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;" vertex="1" parent="1"><mxGeometry x="820" y="540" width="470" height="70" as="geometry" /></mxCell>
+        <mxCell id="142" value="State: STD-04 Dirty -&gt; Saving -&gt; Clean (import itself is not a version, BR-17)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="650" width="1100" height="30" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

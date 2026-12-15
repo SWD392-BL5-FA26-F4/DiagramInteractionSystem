@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
+  <diagram name="CD-16 Communication v2" id="cd16comm">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="CD-16 Delete Diagram (v2) — UC-20 — Actor: Owner" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="1400" height="30" as="geometry" /></mxCell>
+        <mxCell id="3" value="Actor: Owner&#10;(exactly one per Diagram — BR-01)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="120" width="230" height="70" as="geometry" /></mxCell>
+        <mxCell id="4" value="«boundary»&#10;DiagramListWorkspacePage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="320" y="120" width="250" height="70" as="geometry" /></mxCell>
+        <mxCell id="5" value="«control»&#10;DiagramControllerFacade" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="630" y="120" width="250" height="70" as="geometry" /></mxCell>
+        <mxCell id="6" value="«control»&#10;DiagramStorageService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="940" y="120" width="250" height="70" as="geometry" /></mxCell>
+        <mxCell id="7" value="«control»&#10;PermissionChecker" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1250" y="120" width="230" height="70" as="geometry" /></mxCell>
+        <mxCell id="8" value="«entity»&#10;Diagram" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="320" y="340" width="230" height="70" as="geometry" /></mxCell>
+        <mxCell id="9" value="Child records handled&#10;explicitly (see note box)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="940" y="340" width="300" height="80" as="geometry" /></mxCell>
+        <mxCell id="20" value="1. requestDelete(diagramId)" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.2;entryX=0;entryY=0.2;" edge="1" parent="1" source="3" target="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="21" value="2. deleteDiagram(diagramId)" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.2;entryX=0;entryY=0.2;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="22" value="3. deleteDiagram()" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="23" value="4. isOwner? (BR-01)" style="html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="6" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="24" value="5. confirmDelete()" style="html=1;endArrow=classic;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="4" target="8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="25" value="6. handleChildren()" style="html=1;endArrow=classic;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="6" target="9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="30" value="Notes / Alt-flow / State impact — CASCADE DECISION (explicit, not silent)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;align=left;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="490" width="1450" height="220" as="geometry" /></mxCell>
+        <mxCell id="31" value="Cascade decision written in UC-20 description (do not draw silently): on confirmed Owner delete, Diagram is removed together with its child records — DiagramVersion, DiagramSession (plus SessionParticipant) and DiagramAccess are deleted/ended explicitly; no orphan child records remain. Owner is Diagram.ownerId (no redundant DiagramAccess for Owner).&#10;Alt: non-Owner - PermissionChecker.isOwner false - delete rejected, nothing removed.&#10;Alt: Active DiagramSession exists - session is ended first (record endedAt), then delete proceeds.&#10;State impact: STD-01 DiagramSession Active -&gt; Ended (endedAt recorded) before/with delete." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;" vertex="1" parent="1"><mxGeometry x="50" y="525" width="1410" height="160" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="CD-16 Sequence" id="cd16seq">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="CD-16 Sequence Diagram (companion to Communication v2)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="1200" height="30" as="geometry" /></mxCell>
+        <mxCell id="103" value="Owner" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="60" width="170" height="50" as="geometry" /></mxCell>
+        <mxCell id="104" value="DiagramListWorkspacePage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="260" y="60" width="230" height="50" as="geometry" /></mxCell>
+        <mxCell id="105" value="DiagramControllerFacade" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="550" y="60" width="230" height="50" as="geometry" /></mxCell>
+        <mxCell id="106" value="DiagramStorageService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="840" y="60" width="230" height="50" as="geometry" /></mxCell>
+        <mxCell id="107" value="PermissionChecker" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1130" y="60" width="210" height="50" as="geometry" /></mxCell>
+        <mxCell id="113" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="110" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="114" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="370" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="115" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="660" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="116" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="950" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="117" value="" style="endArrow=none;html=1;" vertex="1" parent="1"><mxGeometry x="1230" y="110" width="10" height="760" as="geometry" /></mxCell>
+        <mxCell id="120" value="1. requestDelete(diagramId)" style="html=1;endArrow=classic;exitX=1;exitY=0.05;entryX=0;entryY=0.05;" edge="1" parent="1" source="113" target="114"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="121" value="2. deleteDiagram(diagramId)" style="html=1;endArrow=classic;exitX=1;exitY=0.12;entryX=0;entryY=0.12;" edge="1" parent="1" source="114" target="115"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="122" value="3. deleteDiagram()" style="html=1;endArrow=classic;exitX=1;exitY=0.19;entryX=0;entryY=0.19;" edge="1" parent="1" source="115" target="116"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="123" value="4. isOwner(diagramId, userId)" style="html=1;endArrow=classic;exitX=1;exitY=0.26;entryX=0;entryY=0.26;" edge="1" parent="1" source="116" target="117"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="124" value="5. confirm (Owner)" style="html=1;endArrow=classic;exitX=0;exitY=0.33;entryX=1;entryY=0.33;" edge="1" parent="1" source="114" target="113"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="125" value="6. endActiveSession + deleteDiagram + children" style="html=1;endArrow=classic;exitX=1;exitY=0.40;entryX=0;entryY=0.40;" edge="1" parent="1" source="115" target="116"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="140" value="alt [non-Owner]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;align=left;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="820" y="480" width="520" height="110" as="geometry" /></mxCell>
+        <mxCell id="141" value="isOwner = false - delete rejected. Diagram and child records unchanged." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;" vertex="1" parent="1"><mxGeometry x="840" y="520" width="480" height="60" as="geometry" /></mxCell>
+        <mxCell id="142" value="alt [Active session exists]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;align=left;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="820" y="610" width="520" height="110" as="geometry" /></mxCell>
+        <mxCell id="143" value="Step 6 first ends DiagramSession (STD-01 Active -&gt; Ended, endedAt set), then deletes Diagram, DiagramVersion, SessionParticipant, DiagramAccess explicitly." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;" vertex="1" parent="1"><mxGeometry x="840" y="650" width="480" height="60" as="geometry" /></mxCell>
+        <mxCell id="144" value="State: STD-01 Active -&gt; Ended (on delete)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="750" width="900" height="30" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
