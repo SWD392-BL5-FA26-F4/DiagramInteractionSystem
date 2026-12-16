@@ -1,0 +1,19 @@
+flowchart LR
+    OwnerActor["&laquo;actor&raquo;<br/>OwnerActor"]
+    ShareUI["&laquo;object&raquo;<br/>ShareUI"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    DiagramAccess["&laquo;object&raquo;<br/>DiagramAccess"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    OwnerActor -->|"1: invite user, permission"| ShareUI
+    ShareUI -->|"2: grantAccess(diagramId, userId, permission)"| AccessController
+    AccessController -->|"3: requireOwner(ownerId, diagramId)"| AccessController
+    AccessController -->|"4: create or update grant"| DiagramAccess
+    AccessController -->|"5: persist grant"| MySQL
+    AccessController -->|"6: refresh membership cache"| YjsSidecar
+    AccessController -.->|"7: access granted"| ShareUI
+    ShareUI -.->|"8: updated access list"| OwnerActor
+    OwnerActor -->|"9: revoke access"| ShareUI
+    ShareUI -->|"10: revokeAccess(diagramId, userId)"| AccessController
+    AccessController -->|"11: delete grant"| MySQL
+    AccessController -->|"12: evict membership"| YjsSidecar

@@ -1,0 +1,27 @@
+flowchart LR
+    OwnerActor["&laquo;actor&raquo;<br/>OwnerActor"]
+    SessionUI["&laquo;object&raquo;<br/>SessionUI"]
+    SessionController["&laquo;object&raquo;<br/>SessionController"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    FlushScheduler["&laquo;object&raquo;<br/>FlushScheduler"]
+    DiagramVersion["&laquo;object&raquo;<br/>DiagramVersion"]
+    DiagramSession["&laquo;object&raquo;<br/>DiagramSession"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    OwnerActor -->|"1: inspect active session"| SessionUI
+    SessionUI -->|"2: getActiveSession(diagramId)"| SessionController
+    SessionController -->|"3: query DiagramSession and participants"| MySQL
+    MySQL -.->|"4: session rows"| SessionController
+    SessionController -.->|"5: participants, status"| SessionUI
+    OwnerActor -->|"6: force end session"| SessionUI
+    SessionUI -->|"7: endSession(sessionId)"| SessionController
+    SessionController -->|"8: requireOwner"| AccessController
+    AccessController -.->|"9: authorized"| SessionController
+    SessionController -->|"10: final flush now"| FlushScheduler
+    FlushScheduler -->|"11: write content and clear tempSnapshot"| MySQL
+    FlushScheduler -->|"12: create FINAL_FLUSH if changed"| DiagramVersion
+    SessionController -->|"13: set ENDED, endedAt"| DiagramSession
+    SessionController -->|"14: disconnect participants"| YjsSidecar
+    SessionController -->|"15: evict clean document"| LiveDocument
+    SessionController -.->|"16: session ended"| SessionUI

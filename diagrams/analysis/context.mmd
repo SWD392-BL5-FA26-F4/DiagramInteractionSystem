@@ -1,0 +1,27 @@
+flowchart LR
+    UserActor(["User"])
+    ViewerActor(["Viewer"])
+    EditorActor(["Editor"])
+    OwnerActor(["Owner"])
+
+    subgraph SYS["Diagram Interaction and Collaboration System (DIS)"]
+    direction TB
+        M1["Diagram Editing"]
+        M2["Diagram Storage"]
+        M3["Diagram Sharing and Access Control"]
+        M4["Real-time Collaboration"]
+        M5["Version Management"]
+    end
+
+    UserActor --> M1
+    UserActor --> M2
+    ViewerActor --> M2
+    ViewerActor --> M4
+    EditorActor --> M1
+    EditorActor --> M4
+    OwnerActor --> M3
+    OwnerActor --> M5
+    M1 --> M2
+    M3 --> M2
+    M4 --> M2
+    M5 --> M2

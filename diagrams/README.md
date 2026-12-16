@@ -1,97 +1,43 @@
-# DICS Diagrams
+# DIS Diagram Artifacts
 
-All diagrams follow the naming convention: `DICS-{Phase}-{Type}-{Number}.drawio`
+Mỗi sơ đồ có ba artifact cùng tên:
 
-## Phase A: Requirements
+- `.mmd`: nguồn Mermaid, sinh từ model COMET trong `tools/comet/`.
+- `.drawio`: bản XML Draw.io chỉnh sửa được, chuyển từ Mermaid.
+- `.png`: ảnh xuất từ Mermaid, được nhúng trong `docs/` bằng caption và dòng `[Open image](...)`.
 
-### Use Case Diagrams
-- `DICS-A-UC-01.drawio` - Use Case Diagram (4 actors, 25 use cases)
+## Cấu trúc
 
-### Business Process Diagrams (BPMN)
-- `DICS-A-BP-01.drawio` - Create/Edit/AutoSave
-- `DICS-A-BP-02.drawio` - Share & Access Control
-- `DICS-A-BP-03.drawio` - Join-Collaborate-Leave/Reconnect
-- `DICS-A-BP-04.drawio` - Version Snapshot & Restore
-- `DICS-A-BP-05.drawio` - Discover/Open/Delete
+| Nhóm | Số lượng | Nội dung |
+|---|---:|---|
+| `requirements/` | 2 | Use case diagram, business process BPMN |
+| `analysis/` (static) | 4 | Context, entity classes, boundary classes, control hierarchy |
+| `analysis/sequence/` | 16 | Sequence diagram cho UC-01..UC-16 |
+| `analysis/communication/` | 16 | Communication diagram cho UC-01..UC-16 |
+| `analysis/state/` | 4 | DiagramSession, SessionParticipant, Synchronization, FlushScheduler |
+| `analysis/activity/` | 4 | Creation, joining, collaborative editing, restoration |
+| `design/` | 13 | Architecture, components, packages, classes, design sequences, deployment, ERD |
 
-## Phase B: Analysis
+Tổng: **59 sơ đồ**.
 
-### Static Model (D2a series)
-- `DICS-B-D2a-01.drawio` - Context Diagram (5 subsystems)
-- `DICS-B-D2a-02.drawio` - Boundary Class Diagram (13 classes)
-- `DICS-B-D2a-03.drawio` - Entity Class Diagram (6 core entities)
-- `DICS-B-D2a-04.drawio` - Control Class Hierarchy
-- `DICS-B-D2a-05.drawio` - Class Inventory (36 classes)
+Các artifact cũ trước đợt tái cấu trúc COMET được giữ nguyên tại `diagrams/_legacy_pre_comet/`, không bị xóa.
 
-### Communication Diagrams (CD series) - v2 with guards
-Core 12 (full detail):
-- CD-04: Create Diagram
-- CD-05: Open Diagram
-- CD-09: Join Session
-- CD-12: Edit Content
-- CD-13: Collaborative Editing
-- CD-14: Save Changes (AutoSave)
-- CD-17: Create Snapshot
-- CD-18: Share Diagram
-- CD-19: Revoke Access
-- CD-20: Delete Diagram
-- CD-23: View History
-- CD-24: Compare Versions
-- CD-25: Restore Version
+## Tái sinh
 
-Standard 13 (summary level):
-- CD-01: Register/Login
-- CD-02: Logout
-- CD-03: View Workspace
-- CD-06: Close Diagram
-- CD-07: Search Diagrams
-- CD-08: View Details
-- CD-10: Leave Session
-- CD-11: Reconnect
-- CD-15: View Participants
-- CD-16: Update Presence
-- CD-21: Export Diagram
-- CD-22: Import Diagram
+Yêu cầu Node.js và Python 3. Cài Mermaid CLI tạm thời trong workspace:
 
-### Sequence Diagrams (SEQ series)
-Companions to communication diagrams (same numbering)
+```powershell
+npm install --no-audit --no-fund @mermaid-js/mermaid-cli
+```
 
-### State Diagrams (STD series)
-- STD-01: DiagramSession Lifecycle
-- STD-02: SessionParticipant State
-- STD-03: Synchronization Control
-- STD-04: AutoSave/Flush State
-- STD-05: Version Control State
+Sinh Mermaid, chuyển Draw.io, xuất PNG và kiểm tra:
 
-### Activity Diagrams (ACT series)
-- ACT-01: Diagram Creation Flow
-- ACT-02: Join Session Flow
-- ACT-03: Collaborative Editing Flow
+```powershell
+python tools/comet/build_all_mermaid.py
+python tools/comet/mermaid_to_drawio.py
+python tools/comet/render_png.py
+python tools/comet/validate_drawio.py
+python tools/comet/check_docs.py
+```
 
-## Phase C: Design
-
-### Architecture
-- `DICS-C-ARCH-01.drawio` - Preliminary Architecture
-- `DICS-C-VP1-LOG.drawio` - Logical Viewpoint
-- `DICS-C-VP2-PROC.drawio` - Process/Concurrency Viewpoint
-- `DICS-C-VP3-DEP.drawio` - Deployment Viewpoint
-- `DICS-C-VP4-DATA.drawio` - Data/Persistence Viewpoint
-
-### Design Class Diagram
-- `DICS-C-DCD-01.drawio` - Design Class Diagram (entities + runtime)
-
-### Database
-- `DICS-C-ERD-01.drawio` - Physical ERD (v1.2 schema)
-
-### Evaluation
-- `DICS-C-EVAL-01.drawio` - Design Evaluation Matrix
-- `DICS-C-V2-01.drawio` - Improved Design v2
-
-### Classification
-- `DICS-C-PIMPSM-01.drawio` - PIM/PSM Classification
-
-## Export Format
-
-Each `.drawio` file should be exported to PNG:
-- Single-page: `DICS-X-YY-NN.png`
-- Multi-page: `DICS-X-YY-NN-p1.png`, `DICS-X-YY-NN-p2.png`, etc.
+`tools/comet/puppeteer-config.json` chứa cấu hình Chromium không sandbox dùng cho môi trường CI/Windows hiện tại.

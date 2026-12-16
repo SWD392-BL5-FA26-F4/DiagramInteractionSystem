@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor ViewerActor
+    participant EditorUI
+    participant SynchronizationController
+    participant YjsSidecar
+    participant LiveDocument
+    participant CanvasUI
+    participant AwarenessChannel
+    participant PresenceUI
+    ViewerActor->>EditorUI: open shared diagram
+    EditorUI->>SynchronizationController: subscribe(diagramId, lastSeq)
+    SynchronizationController->>YjsSidecar: JOIN clientId, lastSeq
+    alt replay available
+    YjsSidecar-->>SynchronizationController: REPLAY ordered transactions
+    else history unavailable
+    YjsSidecar-->>SynchronizationController: RESYNC_FULL_STATE snapshot, serverSeq
+    end
+    SynchronizationController->>LiveDocument: attach observer
+    SynchronizationController-->>CanvasUI: apply current state
+    YjsSidecar-->>AwarenessChannel: presence update
+    AwarenessChannel-->>PresenceUI: participants and cursors
+    PresenceUI-->>ViewerActor: live view

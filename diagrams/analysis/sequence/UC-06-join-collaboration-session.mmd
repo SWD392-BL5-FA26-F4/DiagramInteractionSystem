@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor EditorActor
+    participant EditorUI
+    participant CollaborationController
+    participant AccessController
+    participant DiagramSession
+    participant SessionParticipant
+    participant SynchronizationController
+    participant YjsSidecar
+    EditorActor->>EditorUI: join collaboration
+    EditorUI->>CollaborationController: join(diagramId, userId)
+    CollaborationController->>AccessController: checkMembershipAtSubscribe(userId, diagramId)
+    AccessController-->>CollaborationController: role or denied
+    alt denied
+    CollaborationController-->>EditorUI: access denied
+    else allowed
+    CollaborationController->>DiagramSession: getOrCreateActive(diagramId)
+    DiagramSession-->>CollaborationController: session
+    CollaborationController->>SessionParticipant: create joinedAt, role
+    CollaborationController->>SynchronizationController: attach participant
+    SynchronizationController->>YjsSidecar: JOIN lastSeq
+    YjsSidecar-->>SynchronizationController: replay or resync
+    SynchronizationController-->>EditorUI: connected
+    EditorUI-->>EditorActor: participant list visible
+    end

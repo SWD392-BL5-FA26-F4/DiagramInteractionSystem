@@ -1,0 +1,57 @@
+flowchart LR
+    subgraph CLIENT["Client Subsystem"]
+    direction TB
+        WUI["WorkspaceUI"]
+        EUI["EditorUI"]
+        CUI["CanvasUI"]
+        PUI["PresenceUI"]
+        SHUI["ShareUI"]
+        VUI["VersionUI"]
+        SUI["SessionUI"]
+    end
+    subgraph SPRING["Spring Application Subsystem"]
+    direction TB
+        AC["AccessController"]
+        DEC["DiagramEditorController"]
+        CC["CollaborationController"]
+        VC["VersionController"]
+        SC["SessionController"]
+        FS["FlushScheduler"]
+        GS["SessionGraceSweeper"]
+        MC["MembershipCache"]
+    end
+    subgraph SIDE["Collaboration Sidecar Subsystem"]
+    direction TB
+        YS["YjsSidecar"]
+        SYNC["SynchronizationController"]
+        SEQ["SequenceService"]
+        LD["LiveDocument"]
+        RB["ReplayBuffer"]
+    end
+    subgraph DATA["Persistence Subsystem"]
+        DB[("MySQL")]
+    end
+
+    WUI -->|UC-01, UC-02, UC-03, UC-12| AC
+    SHUI -->|UC-11| AC
+    VUI -->|UC-13, UC-14, UC-15| VC
+    SUI -->|UC-09, UC-16| CC
+    CUI -->|UC-05, UC-07, UC-08| YS
+    EUI -->|UC-04, UC-06, UC-10| SYNC
+    PUI <-->|presence| YS
+    AC --> MC
+    DEC --> AC
+    CC --> AC
+    VC --> AC
+    SC --> AC
+    SYNC --> AC
+    SYNC --> SEQ
+    YS --> SYNC
+    SYNC --> LD
+    SEQ --> RB
+    SC --> FS
+    SC --> GS
+    FS --> DB
+    AC --> DB
+    DEC --> DB
+    VC --> DB

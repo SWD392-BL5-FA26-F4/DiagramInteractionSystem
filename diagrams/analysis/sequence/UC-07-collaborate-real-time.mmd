@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor EditorActor
+    participant CanvasUI
+    participant YjsSidecar
+    participant SynchronizationController
+    participant AccessController
+    participant LiveDocument
+    participant SequenceService
+    participant FlushScheduler
+    participant MySQL
+    EditorActor->>CanvasUI: move object
+    CanvasUI->>YjsSidecar: Yjs update MOVE x, y
+    YjsSidecar->>SynchronizationController: authz callback
+    SynchronizationController->>AccessController: canEdit(userId, diagramId)
+    alt unauthorized
+    AccessController-->>SynchronizationController: denied
+    SynchronizationController-->>YjsSidecar: reject transaction
+    YjsSidecar-->>CanvasUI: rejection, no seq
+    else authorized
+    AccessController-->>SynchronizationController: allowed
+    SynchronizationController->>LiveDocument: acquire per-diagram lock
+    SynchronizationController->>LiveDocument: apply Yjs transaction
+    SynchronizationController->>SequenceService: assign serverSeq
+    SequenceService->>LiveDocument: append replay ring-buffer
+    SynchronizationController->>YjsSidecar: broadcast serverSeq, clientId, update
+    YjsSidecar-->>CanvasUI: remote update to participants
+    SynchronizationController->>LiveDocument: release lock
+    LiveDocument-->>FlushScheduler: mark dirty
+    FlushScheduler->>MySQL: debounce flush Diagram.content
+    CanvasUI-->>EditorActor: canvas updated
+    end

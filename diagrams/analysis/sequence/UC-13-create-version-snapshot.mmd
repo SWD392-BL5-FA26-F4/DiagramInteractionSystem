@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor OwnerActor
+    participant VersionUI
+    participant VersionController
+    participant AccessController
+    participant LiveDocument
+    participant DiagramVersion
+    participant MySQL
+    participant Diagram
+    OwnerActor->>VersionUI: create snapshot description
+    VersionUI->>VersionController: createManualVersion(diagramId, description)
+    VersionController->>AccessController: requireOwner(userId, diagramId)
+    AccessController-->>VersionController: authorized
+    VersionController->>LiveDocument: serialize current state and serverSeq
+    LiveDocument-->>VersionController: snapshot, serverSeq
+    VersionController->>DiagramVersion: new MANUAL version
+    VersionController->>MySQL: insert version
+    MySQL-->>VersionController: versionId, versionNumber
+    VersionController->>Diagram: update currentVersionId
+    VersionController-->>VersionUI: version created
+    VersionUI-->>OwnerActor: history updated

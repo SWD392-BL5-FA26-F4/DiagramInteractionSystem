@@ -1,0 +1,63 @@
+flowchart TB
+    subgraph CLIENT["Client"]
+    direction LR
+        UI["React UI"]
+        YC["Yjs Client"]
+        AW["Awareness and rAF Overlay"]
+        OB["Ordered Buffer"]
+        UNDO["Undo Manager"]
+    end
+    subgraph EDGE["Edge and Realtime"]
+    direction LR
+        WS["WebSocket Binary Gateway"]
+        LOCK["Per-diagram Lock"]
+        SEQ["serverSeq Authority"]
+        LIVE["LiveDocument RAM Truth"]
+        RB["Replay Ring Buffer"]
+    end
+    subgraph APP["Spring Services"]
+    direction LR
+        AUTHZ["Authz Callback and Membership Cache"]
+        FLUSH["FlushScheduler - only writer"]
+        SNAP["SnapshotScheduler - marks due only"]
+        SWEEP["SessionGraceSweeper"]
+        VERS["VersionService"]
+        SESSION["CollaborationService"]
+    end
+    subgraph DB["Persistence"]
+        MYSQL[("MySQL with Flyway DDL")]
+    end
+
+    UI --> YC
+    YC --> WS
+    WS --> AUTHZ
+    AUTHZ --> LOCK
+    LOCK --> LIVE
+    LIVE --> SEQ
+    SEQ --> RB
+    RB --> WS
+    WS --> OB
+    OB --> YC
+    AW --> WS
+    UNDO --> YC
+    LIVE --> FLUSH
+    SNAP --> FLUSH
+    FLUSH --> MYSQL
+    SWEEP --> FLUSH
+    SWEEP --> SESSION
+    SESSION --> MYSQL
+    VERS --> LIVE
+    VERS --> MYSQL
+
+    G1["GUARD: one transaction = one serverSeq; broadcast before lock release"]
+    G2["GUARD: @Version objectVersion plus bounded retry"]
+    G3["GUARD: one writer for Diagram.content and tempSnapshot"]
+    G4["GUARD: membership cache evicted on revoke or downgrade"]
+    G5["GUARD: generated activeDiagramId UNIQUE enforces one ACTIVE session"]
+    G6["GUARD: reconnect JOIN lastSeq before new operations"]
+    LOCK --- G1
+    FLUSH --- G2
+    FLUSH --- G3
+    AUTHZ --- G4
+    SESSION --- G5
+    OB --- G6

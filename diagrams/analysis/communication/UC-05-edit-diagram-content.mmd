@@ -1,0 +1,18 @@
+flowchart LR
+    EditorActor["&laquo;actor&raquo;<br/>EditorActor"]
+    CanvasUI["&laquo;object&raquo;<br/>CanvasUI"]
+    DiagramEditorController["&laquo;object&raquo;<br/>DiagramEditorController"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    Diagram["&laquo;object&raquo;<br/>Diagram"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    SynchronizationController["&laquo;object&raquo;<br/>SynchronizationController"]
+    EditorActor -->|"1: edit object fields"| CanvasUI
+    CanvasUI -->|"2: applyLocalEdit(diagramId, objectId, fieldSet)"| DiagramEditorController
+    DiagramEditorController -->|"3: requireEditRole(userId, diagramId)"| AccessController
+    AccessController -.->|"4: authorized"| DiagramEditorController
+    DiagramEditorController -->|"5: validate object and fields"| Diagram
+    DiagramEditorController -->|"6: Yjs transaction field-set"| YjsSidecar
+    YjsSidecar -->|"7: authorize transaction"| SynchronizationController
+    SynchronizationController -.->|"8: accepted"| YjsSidecar
+    YjsSidecar -.->|"9: transaction acknowledged"| CanvasUI
+    CanvasUI -.->|"10: render updated object"| EditorActor

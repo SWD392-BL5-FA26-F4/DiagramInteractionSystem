@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph DEVICE["User Device"]
+    direction TB
+        BROWSER["Browser<br/>React SPA<br/>Yjs client<br/>Awareness overlay"]
+    end
+    subgraph APPHOST["Application Host"]
+    direction TB
+        SPRING["Spring Boot JVM<br/>REST, STOMP, authz,<br/>FlushScheduler, sweeper"]
+        SIDE["Node.js Sidecar<br/>Yjs sessions, lock,<br/>serverSeq, ring buffer"]
+    end
+    subgraph DBHOST["Database Host"]
+        MYSQL[("MySQL 8<br/>six domain entities<br/>Flyway schema")]
+    end
+    subgraph MON["Observability"]
+        PROM["Prometheus"]
+    end
+
+    BROWSER <-->|HTTPS and STOMP| SPRING
+    BROWSER <-->|WebSocket binary Yjs and Awareness| SIDE
+    SIDE <-->|authz callback and persist callback| SPRING
+    SPRING -->|JDBC| MYSQL
+    SIDE -->|persist callback| SPRING
+    SPRING -->|Micrometer| PROM
+    SIDE -->|metrics| PROM

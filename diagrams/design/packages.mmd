@@ -1,0 +1,60 @@
+flowchart TB
+    subgraph FE["com.dis.frontend"]
+    direction LR
+        FE1["workspace"]
+        FE2["editor"]
+        FE3["canvas"]
+        FE4["presence"]
+        FE5["share"]
+        FE6["version"]
+    end
+    subgraph API["com.dis.api"]
+    direction LR
+        API1["workspace"]
+        API2["diagram"]
+        API3["access"]
+        API4["collaboration"]
+        API5["version"]
+        API6["session"]
+    end
+    subgraph DOMAIN["com.dis.domain"]
+    direction LR
+        D1["user"]
+        D2["diagram"]
+        D3["version"]
+        D4["session"]
+        D5["participant"]
+        D6["access"]
+    end
+    subgraph RUNTIME["com.dis.runtime"]
+    direction LR
+        R1["livedocument"]
+        R2["sequence"]
+        R3["flush"]
+        R4["sweeper"]
+        R5["membership"]
+    end
+    subgraph INFRA["com.dis.infrastructure"]
+    direction LR
+        I1["persistence"]
+        I2["yjs"]
+        I3["metrics"]
+        I4["security"]
+        I5["migration"]
+    end
+    subgraph SIDECAR["com.dis.sidecar"]
+    direction LR
+        S1["session"]
+        S2["sync"]
+        S3["authz-client"]
+        S4["sequence"]
+    end
+
+    FE --> API
+    API --> DOMAIN
+    API --> RUNTIME
+    RUNTIME --> DOMAIN
+    RUNTIME --> INFRA
+    SIDECAR --> RUNTIME
+    SIDECAR --> API
+    INFRA --> DOMAIN

@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor EditorActor
+    participant SessionUI
+    participant CollaborationController
+    participant SessionParticipant
+    participant YjsSidecar
+    participant DiagramSession
+    participant SessionGraceSweeper
+    participant FlushScheduler
+    participant MySQL
+    participant DiagramVersion
+    participant LiveDocument
+    EditorActor->>SessionUI: leave collaboration
+    SessionUI->>CollaborationController: leave(sessionId, userId)
+    CollaborationController->>SessionParticipant: set leftAt
+    CollaborationController->>YjsSidecar: detach awareness
+    alt other participants remain
+    CollaborationController-->>SessionUI: session stays ACTIVE
+    else last participant
+    CollaborationController->>DiagramSession: mark inactive, lastActiveAt
+    CollaborationController->>SessionGraceSweeper: schedule grace 120s
+    SessionGraceSweeper->>FlushScheduler: final flush
+    FlushScheduler->>MySQL: write Diagram.content
+    FlushScheduler->>DiagramVersion: create FINAL_FLUSH if changed
+    FlushScheduler->>DiagramSession: ENDED, clear tempSnapshot
+    FlushScheduler->>LiveDocument: evict clean document
+    end
+    SessionUI-->>EditorActor: left session

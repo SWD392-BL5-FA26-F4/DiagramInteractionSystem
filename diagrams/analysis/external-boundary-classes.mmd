@@ -1,0 +1,61 @@
+classDiagram
+    direction LR
+    class UserActor { <<actor>> }
+    class ViewerActor { <<actor>> }
+    class EditorActor { <<actor>> }
+    class OwnerActor { <<actor>> }
+
+    class WorkspaceUI {
+        +openWorkspace()
+        +searchDiagrams(keyword)
+        +openDiagram(diagramId)
+        +deleteDiagram(diagramId)
+    }
+    class EditorUI {
+        +openEditor(diagramId)
+        +joinCollaboration()
+        +showConnectionStatus()
+    }
+    class CanvasUI {
+        +applyLocalEdit(objectId, fieldSet)
+        +renderRemoteUpdate(update)
+        +showRemoteCursor(cursor)
+    }
+    class ShareUI {
+        +inviteUser(email, permission)
+        +changePermission(accessId, permission)
+        +revokeAccess(accessId)
+    }
+    class VersionUI {
+        +listVersions(diagramId)
+        +createSnapshot(description)
+        +restoreVersion(versionId)
+    }
+    class PresenceUI {
+        +renderParticipants(list)
+        +renderCursor(cursor)
+    }
+    class SessionUI {
+        +listParticipants(sessionId)
+        +leaveSession(sessionId)
+        +forceEndSession(sessionId)
+    }
+    class ReconnectUI {
+        +showReconnecting()
+        +showResynced()
+    }
+    class AccessDeniedUI {
+        +showDenied(reason)
+    }
+
+    UserActor --> WorkspaceUI
+    ViewerActor --> WorkspaceUI
+    ViewerActor --> EditorUI
+    EditorActor --> CanvasUI
+    EditorActor --> SessionUI
+    OwnerActor --> ShareUI
+    OwnerActor --> VersionUI
+    OwnerActor --> SessionUI
+    EditorUI --> PresenceUI
+    EditorUI --> ReconnectUI
+    WorkspaceUI --> AccessDeniedUI

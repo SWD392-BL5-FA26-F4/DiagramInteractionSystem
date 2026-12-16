@@ -1,0 +1,17 @@
+flowchart LR
+    OwnerActor["&laquo;actor&raquo;<br/>OwnerActor"]
+    VersionUI["&laquo;object&raquo;<br/>VersionUI"]
+    VersionController["&laquo;object&raquo;<br/>VersionController"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    OwnerActor -->|"1: open history"| VersionUI
+    VersionUI -->|"2: listVersions(diagramId)"| VersionController
+    VersionController -->|"3: requireOwner(userId, diagramId)"| AccessController
+    VersionController -->|"4: select versions ordered"| MySQL
+    MySQL -.->|"5: version rows"| VersionController
+    VersionController -.->|"6: history"| VersionUI
+    VersionUI -.->|"7: render versions"| OwnerActor
+    OwnerActor -->|"8: inspect version details"| VersionUI
+    VersionUI -->|"9: getVersion(versionId)"| VersionController
+    VersionController -->|"10: select snapshot metadata"| MySQL
+    VersionController -.->|"11: details"| VersionUI

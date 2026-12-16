@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    participant EC as EditorClient
+    participant YS as YjsSidecar
+    participant AZ as AuthzCallback
+    participant LDS as LiveDocumentStore
+    participant LK as PerDiagramLock
+    participant SQ as SequenceService
+    participant RB as ReplayBuffer
+    participant BG as BroadcastGateway
+    participant FS as FlushScheduler
+    participant DB as DiagramRepository
+    participant MT as MetricRegistry
+
+    EC->>YS: Yjs update (field-set MOVE x,y)
+    YS->>AZ: authorize(userId, diagramId)
+    AZ-->>YS: role Editor or Owner
+    alt unauthorized
+        YS-->>EC: rejection (no seq, no broadcast)
+        AZ->>MT: increment authzRejected
+    else authorized
+        YS->>LK: acquire(diagramId)
+        YS->>LDS: apply(update)
+        YS->>SQ: next(diagramId)
+        SQ->>RB: append(serverSeq, update)
+        YS->>BG: broadcast(serverSeq, clientId, update)
+        BG-->>EC: ordered remote update
+        YS->>LK: release(diagramId)
+        LDS->>FS: markDirty(diagramId)
+        FS->>DB: debounce flush with @Version
+        DB-->>FS: committed or OptimisticLockException
+        FS->>MT: record flush lag and duration
+    end

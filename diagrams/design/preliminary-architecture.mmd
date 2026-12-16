@@ -1,0 +1,58 @@
+flowchart TB
+    subgraph PRES["Presentation Layer"]
+    direction LR
+        SPA["React SPA"]
+        EDITOR["Diagram Editor"]
+        CANVAS["Canvas Renderer"]
+        OVERLAY["Presence Overlay outside React"]
+    end
+    subgraph APP["Application Layer - Spring Boot"]
+    direction LR
+        API["REST and STOMP API"]
+        AUTHZ["Access and Role Service"]
+        DIAG["Diagram Application Service"]
+        VERS["Version Application Service"]
+        SESSION["Session Coordination Service"]
+        FLUSH["Flush Scheduler - single writer"]
+    end
+    subgraph RT["Realtime Layer - Node Sidecar"]
+    direction LR
+        WS["Yjs WebSocket Gateway"]
+        LOCK["Per-diagram Lock"]
+        SEQ["Sequence Service"]
+        LIVE["LiveDocument Store"]
+        REPLAY["Replay Ring Buffer"]
+    end
+    subgraph DOM["Domain Layer"]
+    direction LR
+        ENT["User, Diagram, DiagramVersion, DiagramSession, SessionParticipant, DiagramAccess"]
+    end
+    subgraph INFRA["Infrastructure Layer"]
+    direction LR
+        MYSQL[("MySQL")]
+        FLYWAY["Flyway"]
+        METRICS["Micrometer to Prometheus"]
+    end
+
+    SPA --> API
+    EDITOR --> CANVAS
+    EDITOR --> OVERLAY
+    EDITOR <--> WS
+    API --> AUTHZ
+    API --> DIAG
+    API --> VERS
+    API --> SESSION
+    WS --> LOCK --> LIVE
+    WS --> SEQ --> REPLAY
+    WS --> AUTHZ
+    DIAG --> ENT
+    VERS --> ENT
+    SESSION --> ENT
+    LIVE --> FLUSH
+    FLUSH --> MYSQL
+    DIAG --> MYSQL
+    VERS --> MYSQL
+    SESSION --> MYSQL
+    FLYWAY --> MYSQL
+    APP --> METRICS
+    RT --> METRICS

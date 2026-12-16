@@ -1,0 +1,32 @@
+classDiagram
+    direction TB
+    class DiagramControl { <<abstract>> }
+    class AccessController
+    class DiagramEditorController
+    class CollaborationController
+    class SynchronizationController
+    class SequenceService
+    class FlushScheduler
+    class SnapshotScheduler
+    class SessionGraceSweeper
+    class VersionController
+    class SessionController
+
+    DiagramControl <|-- AccessController
+    DiagramControl <|-- DiagramEditorController
+    DiagramControl <|-- CollaborationController
+    DiagramControl <|-- VersionController
+    DiagramControl <|-- SessionController
+    DiagramControl <|-- SynchronizationController
+
+    DiagramEditorController --> AccessController
+    CollaborationController --> AccessController
+    VersionController --> AccessController
+    SessionController --> AccessController
+    SynchronizationController --> AccessController
+    SynchronizationController --> SequenceService
+    CollaborationController --> SessionController
+    SessionController --> FlushScheduler
+    SessionController --> SessionGraceSweeper
+    SnapshotScheduler --> FlushScheduler
+    FlushScheduler --> SequenceService

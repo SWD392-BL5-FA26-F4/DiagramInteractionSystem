@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    actor OwnerActor
+    participant ShareUI
+    participant AccessController
+    participant DiagramAccess
+    participant MySQL
+    participant YjsSidecar
+    OwnerActor->>ShareUI: invite user, permission
+    ShareUI->>AccessController: grantAccess(diagramId, userId, permission)
+    AccessController->>AccessController: requireOwner(ownerId, diagramId)
+    AccessController->>DiagramAccess: create or update grant
+    AccessController->>MySQL: persist grant
+    AccessController->>YjsSidecar: refresh membership cache
+    AccessController-->>ShareUI: access granted
+    ShareUI-->>OwnerActor: updated access list
+    OwnerActor->>ShareUI: revoke access
+    ShareUI->>AccessController: revokeAccess(diagramId, userId)
+    AccessController->>MySQL: delete grant
+    AccessController->>YjsSidecar: evict membership

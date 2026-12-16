@@ -1,0 +1,15 @@
+flowchart LR
+    EditorActor["&laquo;actor&raquo;<br/>EditorActor"]
+    CanvasUI["&laquo;object&raquo;<br/>CanvasUI"]
+    UndoManager["&laquo;object&raquo;<br/>UndoManager"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    SynchronizationController["&laquo;object&raquo;<br/>SynchronizationController"]
+    SequenceService["&laquo;object&raquo;<br/>SequenceService"]
+    EditorActor -->|"1: undo or redo"| CanvasUI
+    CanvasUI -->|"2: select inverse local transaction"| UndoManager
+    UndoManager -->|"3: send inverse Yjs transaction"| YjsSidecar
+    YjsSidecar -->|"4: authz callback"| SynchronizationController
+    SynchronizationController -->|"5: assign serverSeq"| SequenceService
+    SequenceService -->|"6: broadcast inverse update"| YjsSidecar
+    YjsSidecar -.->|"7: apply inverse update"| CanvasUI
+    CanvasUI -.->|"8: previous state restored"| EditorActor

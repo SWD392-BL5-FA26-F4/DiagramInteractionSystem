@@ -1,0 +1,17 @@
+flowchart LR
+    UserActor["&laquo;actor&raquo;<br/>UserActor"]
+    WorkspaceUI["&laquo;object&raquo;<br/>WorkspaceUI"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    UserActor -->|"1: open workspace"| WorkspaceUI
+    WorkspaceUI -->|"2: loadAccessibleDiagrams(userId)"| AccessController
+    AccessController -->|"3: select owned and granted diagrams"| MySQL
+    MySQL -.->|"4: diagram summaries"| AccessController
+    AccessController -.->|"5: authorized list"| WorkspaceUI
+    WorkspaceUI -.->|"6: render workspace"| UserActor
+    UserActor -->|"7: search keyword"| WorkspaceUI
+    WorkspaceUI -->|"8: searchAccessibleDiagrams(userId, keyword)"| AccessController
+    AccessController -->|"9: filter by name or description"| MySQL
+    MySQL -.->|"10: matching summaries"| AccessController
+    AccessController -.->|"11: filtered list"| WorkspaceUI
+    WorkspaceUI -.->|"12: render results"| UserActor

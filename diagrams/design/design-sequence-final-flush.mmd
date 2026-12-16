@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant SW as SessionGraceSweeper
+    participant FS as FlushScheduler
+    participant LDS as LiveDocumentStore
+    participant DR as DiagramRepository
+    participant DV as DiagramVersion
+    participant DS as DiagramSession
+    participant YS as YjsSidecar
+    participant MT as MetricRegistry
+
+    SW->>DS: find ACTIVE session with 0 participants and grace expired
+    SW->>FS: finalFlush(sessionId)
+    FS->>LDS: acquire diagram and inspect dirty state
+    alt dirty content remains
+        FS->>DR: write Diagram.content with @Version
+        DR-->>FS: committed
+        FS->>DV: create FINAL_FLUSH if content changed
+    else already clean
+        FS->>MT: increment skippedFinalFlush
+    end
+    FS->>DS: clear tempSnapshot, set ENDED, endedAt
+    SW->>YS: close session channels
+    SW->>LDS: evict clean LiveDocument
+    SW->>MT: record grace outcome

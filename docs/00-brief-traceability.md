@@ -1,245 +1,68 @@
-# Document 00: Brief & Traceability
+# Brief Traceability
 
-**Project:** Diagram Interaction & Collaboration System (DICS)  
-**Version:** 1.2  
-**Last Updated:** 2024-12-16
+Trang này ánh xạ từng mục của [project brief](brief/project-brief.md) sang phần tài liệu trả lời nó. Cấu trúc tài liệu theo chuẩn công nghiệp:
 
-## Document Control
+| Tài liệu | Cấu trúc | Mục brief |
+|---|---|---|
+| [01 Business Requirements](01-business-requirements.md) | Business requirements document | 1, 2 |
+| [02 Software Requirements Specification](02-software-requirements.md) | ISO/IEC/IEEE 29148 SRS | 3, 4, 5, 6 |
+| [03 Analysis Model](03-analysis-model.md) | COMET analysis model | 7 |
+| [04 Architecture and Detailed Design](04-architecture-design.md) | ISO/IEC/IEEE 42010 architecture description | 8–13 |
 
-| Item | Value |
-|---|---|
-| Document ID | DOC-00 |
-| Status | Active |
-| Owner | Project Team |
-| Source of Truth | [DIS_Master_Project_Context.md](../DIS_Master_Project_Context.md) v1.2 |
-| Implementation Plan | [plan.md](../plan.md) |
+## Item map
 
-## Purpose
+| Mục brief | Phần | Diagram |
+|---|---|---|
+| 1. Business requirement document | [01 · Mục tiêu](01-business-requirements.md#3-mục-tiêu-nghiệp-vụ), [Yêu cầu nghiệp vụ](01-business-requirements.md#6-yêu-cầu-nghiệp-vụ) | — |
+| 2. Business process workflow | [01 · Quy trình nghiệp vụ](01-business-requirements.md#5-quy-trình-nghiệp-vụ) | [business-process](../diagrams/requirements/business-process.png) |
+| 3. Use case diagram | [02 · 3.1](02-software-requirements.md#31-use-case-diagram-và-owner) | [use-case](../diagrams/requirements/use-case.png) |
+| 4. Use case descriptions | [02 · 3.2](02-software-requirements.md#32-đặc-tả-use-case) | — |
+| 5. Product interfaces | [02 · 3.4](02-software-requirements.md#34-giao-diện-hệ-thống) | — |
+| 6. Non-functional and quality requirements | [02 · 3.5](02-software-requirements.md#35-yêu-cầu-phi-chức-năng) | — |
+| 7.a.1 Context, external and boundary classes | [03 · 2.1](03-analysis-model.md#21-context-và-biên-hệ-thống) | [context](../diagrams/analysis/context.png), [external-boundary-classes](../diagrams/analysis/external-boundary-classes.png) |
+| 7.a.2 Entity classes | [03 · 2.2](03-analysis-model.md#22-entity-classes) | [entity-classes](../diagrams/analysis/entity-classes.png) |
+| 7.a.3 Control class hierarchy | [03 · 2.3](03-analysis-model.md#23-control-class-hierarchy) | [control-classes](../diagrams/analysis/control-classes.png) |
+| 7.b.1 Communication diagrams | [03 · 3](03-analysis-model.md#3-dynamic-model) | [UC-01](../diagrams/analysis/communication/UC-01-access-workspace-search.png) · [UC-02](../diagrams/analysis/communication/UC-02-create-diagram.png) · [UC-03](../diagrams/analysis/communication/UC-03-open-view-diagram.png) · [UC-04](../diagrams/analysis/communication/UC-04-follow-live-updates-presence.png) · [UC-05](../diagrams/analysis/communication/UC-05-edit-diagram-content.png) · [UC-06](../diagrams/analysis/communication/UC-06-join-collaboration-session.png) · [UC-07](../diagrams/analysis/communication/UC-07-collaborate-real-time.png) · [UC-08](../diagrams/analysis/communication/UC-08-undo-redo-edit.png) · [UC-09](../diagrams/analysis/communication/UC-09-leave-collaboration-session.png) · [UC-10](../diagrams/analysis/communication/UC-10-reconnect-resynchronize.png) · [UC-11](../diagrams/analysis/communication/UC-11-share-manage-access.png) · [UC-12](../diagrams/analysis/communication/UC-12-delete-diagram.png) · [UC-13](../diagrams/analysis/communication/UC-13-create-version-snapshot.png) · [UC-14](../diagrams/analysis/communication/UC-14-view-version-history.png) · [UC-15](../diagrams/analysis/communication/UC-15-restore-diagram-version.png) · [UC-16](../diagrams/analysis/communication/UC-16-manage-collaboration-session.png) |
+| 7.b.2 Statecharts | [03 · 4](03-analysis-model.md#4-state-dependent-control) | [DiagramSession](../diagrams/analysis/state/diagram-session.png) · [SessionParticipant](../diagrams/analysis/state/session-participant.png) · [Synchronization](../diagrams/analysis/state/synchronization.png) · [FlushScheduler](../diagrams/analysis/state/flush-scheduler.png) |
+| 7.c Activity diagrams | [03 · 5](03-analysis-model.md#5-activity-model) | [creation](../diagrams/analysis/activity/diagram-creation.png) · [joining](../diagrams/analysis/activity/joining.png) · [editing](../diagrams/analysis/activity/collaborative-editing.png) · [restoration](../diagrams/analysis/activity/version-restoration.png) |
+| 8. Integrated communication, preliminary architecture | [04 · 1](04-architecture-design.md#1-từ-communication-diagram-đến-kiến-trúc) | [integrated-communication](../diagrams/design/integrated-communication.png), [preliminary-architecture](../diagrams/design/preliminary-architecture.png) |
+| 9. Design decisions and transformations | [04 · 2](04-architecture-design.md#2-quyết-định-thiết-kế-và-chuyển-đổi) | [design-classes](../diagrams/design/design-classes.png) |
+| 10. Evaluation and improved design | [04 · 3](04-architecture-design.md#3-đánh-giá-thiết-kế-và-kiến-trúc-cải-tiến), [Concurrent tasks](04-architecture-design.md#concurrent-tasks) | [improved-architecture](../diagrams/design/improved-architecture.png), [task-architecture](../diagrams/design/task-architecture.png) |
+| 11. Architecture views (≥3) | [04 · 4](04-architecture-design.md#4-architecture-views) | [components](../diagrams/design/components.png), [packages](../diagrams/design/packages.png), [realtime sequence](../diagrams/design/design-sequence-UC-07-realtime.png), [reconnect sequence](../diagrams/design/design-sequence-UC-10-reconnect.png), [restore sequence](../diagrams/design/design-sequence-UC-15-restore.png), [final flush sequence](../diagrams/design/design-sequence-final-flush.png), [deployment](../diagrams/design/deployment.png) |
+| 12. Detailed class specifications | [04 · 5](04-architecture-design.md#5-đặc-tả-lớp-chi-tiết), [6 Database design](04-architecture-design.md#6-thiết-kế-cơ-sở-dữ-liệu) | [database-schema](../diagrams/design/database-schema.png) |
+| 13. PIM and PSM grouping | [04 · 7](04-architecture-design.md#7-phân-nhóm-pim-và-psm) | — |
 
-This document provides:
-1. Brief item → section mapping across all project documents
-2. Use case traceability across requirements, analysis, and design
-3. Document ownership and responsibilities
-4. Cross-reference matrix for BR, UC, CD, STD, and implementation artifacts
+## Use case traceability
 
-## Project Brief Summary
+Mỗi dòng nối một use case với yêu cầu nghiệp vụ, business rule, thuật toán phân tích và các biểu đồ phân tích tương ứng.
 
-**Original Assignment:** Topic in [topic.md](../topic.md) — SWD392 COMET methodology (13 items, 3 phases)
-
-**Key Clarification:** While the original topic mentions "interactive classroom system," the Master Context §14.1 explicitly defines the product as a **Diagram Interaction & Collaboration System**, NOT a classroom/course management system. All deliverables follow Master Context definitions.
-
-**Core Concept:** Diagram-centric real-time collaboration platform inspired by draw.io
-
-**Six Core Entities (Mandatory §14.16/19):**
-- `User`
-- `Diagram` (central entity)
-- `DiagramVersion`
-- `DiagramSession`
-- `SessionParticipant`
-- `DiagramAccess`
-
-**Five Functional Modules:**
-1. M1 — Diagram Editing
-2. M2 — Diagram Storage
-3. M3 — Sharing & Access Control
-4. M4 — Real-time Collaboration
-5. M5 — Version Management
-
-## Document Map
-
-| Doc # | Document | Sections | Key Artifacts | Owner |
-|---|---|---|---|---|
-| 00 | Brief & Traceability | This document | Traceability matrices, ownership | All |
-| 01 | Business Requirements | Stakeholders, objectives, scope, BP-1 to BP-5 | BRD, BPMN diagrams, role matrix | Business Analyst |
-| 02 | Software Requirements | UC-01 to UC-25, BR-01 to BR-37, NFR-01 to NFR-10, interfaces | SRS, UC diagrams, descriptions | Requirements Lead |
-| 03 | Analysis Model | D2a-01 to D2a-05, CD-01 to CD-21 v2, STD-01 to STD-05, ACT-01 to ACT-03 | Static & dynamic models | System Analyst |
-| 04 | Architecture & Design | Architecture viewpoints, ADR-01 to ADR-10, DCD-01, ERD-01, PIM/PSM | Design specifications | Architect |
-
-## Traceability Matrix: BR → FR → UC → Interface → NFR
-
-### Business Rules (BR-01 to BR-37)
-
-| BR | Description | Traces To | Module |
+| Use case | Yêu cầu và rule | Thuật toán | Analysis và diagram |
 |---|---|---|---|
-| BR-01 | Every Diagram must have exactly one Owner | UC-04, UC-18 | M1, M3 |
-| BR-02 | A User may own multiple Diagrams | UC-02, UC-03, UC-04 | M1, M2 |
-| BR-03 | A Diagram may be shared with multiple Users | UC-18, UC-19 | M3 |
-| BR-04 | Only authorized users can access private Diagrams | UC-05, UC-09, UC-18 | M3, M4 |
-| BR-05 | Role hierarchy: Owner → Editor → Viewer → User | All UCs | All |
-| BR-06 | Each higher role inherits all Use Cases of lower roles | All UCs | All |
-| BR-07 | User is base role; Owner/Editor/Viewer are diagram-level | All UCs | All |
-| BR-08 | Only Owners and Editors can modify content | UC-12, UC-13 | M1 |
-| BR-09 | Viewers have read-only permissions | UC-06, UC-07 | M1 |
-| BR-10 | A Diagram can have multiple historical versions | UC-23, UC-24, UC-25 | M5 |
-| BR-11 | Historical versions must not be overwritten during restoration | UC-25 | M5 |
-| BR-12 | Every collaboration session belongs to one Diagram | UC-09, UC-10 | M4 |
-| BR-13 | Every SessionParticipant belongs to one User and one DiagramSession | UC-09 | M4 |
-| BR-14 | Participant join and leave timestamps recorded | UC-09, UC-10 | M4 |
-| BR-15 | Leaving session does not revoke diagram access | UC-10 | M4 |
-| BR-16 | Changes synchronized to authorized connected users | UC-13 | M4 |
-| BR-17 | Auto Save ≠ Version Snapshot (separate mechanisms) | UC-14, UC-17 | M2, M5 |
-| BR-18 | Restoration creates a new historical version | UC-25 | M5 |
-| BR-19 | Access permissions checked on server | All UCs | All |
-| BR-20 | LiveDocument on RAM; DB via FlushScheduler only | UC-09, UC-13, UC-14 | M2, M4 |
-| BR-21 | Transactions serialized per diagram; lock → authz → seq → broadcast | UC-13 | M4 |
-| BR-22 | Server broadcasts only accepted transactions with serverSeq | UC-13 | M4 |
-| BR-23 | DB writes check @Version with bounded retry | UC-14 | M2 |
-| BR-24 | No whole-document autosave in realtime without version check | UC-14 | M2 |
-| BR-25 | Editor minimizes changes by field in Yjs transaction | UC-12, UC-13 | M1, M4 |
-| BR-26 | Receiver merges by field; rebase drag on remote updates | UC-13 | M4 |
-| BR-27 | Undo/redo as inverse transaction owned by client | UC-12 | M1 |
-| BR-28 | serverSeq monotonic per diagram, persisted | UC-13 | M4 |
-| BR-29 | Client applies transactions in ordered buffer by serverSeq | UC-11, UC-13 | M4 |
-| BR-30 | Reconnect handshake: JOIN → REPLAY or RESYNC_FULL_STATE | UC-11 | M4 |
-| BR-31 | Cursor/drag ephemeral on separate channel (Awareness) | UC-07, UC-08 | M4 |
-| BR-32 | Dirty/temp flush never creates DiagramVersion except FINAL_FLUSH | UC-14, UC-17 | M2, M5 |
-| BR-33 | Membership checked once at subscribe, cached in RAM | UC-09 | M4 |
-| BR-34 | Presence online-list from Yjs Awareness (single source of truth) | UC-08 | M4 |
-| BR-35 | Drag streams ephemeral 30-60/s; commit transaction only on mouse-up | UC-12, UC-13 | M1, M4 |
-| BR-36 | Remote cursor/ghost outside React state/SVG (rAF overlay) | UC-07, UC-08 | M4 |
-| BR-37 | Temp snapshot must persist to DB; RAM-only forbidden | UC-14 | M2 |
+| [UC-01](02-software-requirements.md#uc-01-access-workspace-and-search-diagrams)<br>Access Workspace and Search | BRQ-01<br>BR-04, 07 | F-01, F-02 | [03 · UC-01](03-analysis-model.md#uc-01-access-workspace-and-search-diagrams)<br>[Sequence](../diagrams/analysis/sequence/UC-01-access-workspace-search.png) · [Communication](../diagrams/analysis/communication/UC-01-access-workspace-search.png) |
+| [UC-02](02-software-requirements.md#uc-02-create-diagram)<br>Create Diagram | BRQ-02<br>BR-01, 02, 19 | F-01, F-02 | [03 · UC-02](03-analysis-model.md#uc-02-create-diagram)<br>[Sequence](../diagrams/analysis/sequence/UC-02-create-diagram.png) · [Communication](../diagrams/analysis/communication/UC-02-create-diagram.png) |
+| [UC-03](02-software-requirements.md#uc-03-open-and-view-diagram)<br>Open and View Diagram | BRQ-03<br>BR-04, 05, 09, 19 | F-01, F-02 | [03 · UC-03](03-analysis-model.md#uc-03-open-and-view-diagram)<br>[Sequence](../diagrams/analysis/sequence/UC-03-open-view-diagram.png) · [Communication](../diagrams/analysis/communication/UC-03-open-view-diagram.png) |
+| [UC-04](02-software-requirements.md#uc-04-follow-live-updates-and-presence)<br>Follow Live Updates and Presence | BRQ-04<br>BR-16, 29, 30, 34 | F-06, F-07 | [03 · UC-04](03-analysis-model.md#uc-04-follow-live-updates-and-presence)<br>[Sequence](../diagrams/analysis/sequence/UC-04-follow-live-updates-presence.png) · [Communication](../diagrams/analysis/communication/UC-04-follow-live-updates-presence.png) |
+| [UC-05](02-software-requirements.md#uc-05-edit-diagram-content)<br>Edit Diagram Content | BRQ-04, 05<br>BR-08, 19, 25, 26 | F-04, F-05 | [03 · UC-05](03-analysis-model.md#uc-05-edit-diagram-content)<br>[Sequence](../diagrams/analysis/sequence/UC-05-edit-diagram-content.png) · [Communication](../diagrams/analysis/communication/UC-05-edit-diagram-content.png) |
+| [UC-06](02-software-requirements.md#uc-06-join-collaboration-session)<br>Join Collaboration Session | BRQ-05<br>BR-12, 13, 14, 19, 33 | F-03, F-07 | [03 · UC-06](03-analysis-model.md#uc-06-join-collaboration-session)<br>[Sequence](../diagrams/analysis/sequence/UC-06-join-collaboration-session.png) · [Communication](../diagrams/analysis/communication/UC-06-join-collaboration-session.png) |
+| [UC-07](02-software-requirements.md#uc-07-collaborate-in-real-time)<br>Collaborate in Real Time | BRQ-04, 06<br>BR-16, 21, 22, 26, 28, 29 | F-04, F-05, F-06 | [03 · UC-07](03-analysis-model.md#uc-07-collaborate-in-real-time)<br>[Sequence](../diagrams/analysis/sequence/UC-07-collaborate-real-time.png) · [Communication](../diagrams/analysis/communication/UC-07-collaborate-real-time.png) |
+| [UC-08](02-software-requirements.md#uc-08-undo-and-redo-edit)<br>Undo and Redo Edit | BRQ-04<br>BR-27, 28 | F-05 | [03 · UC-08](03-analysis-model.md#uc-08-undo-and-redo-edit)<br>[Sequence](../diagrams/analysis/sequence/UC-08-undo-redo-edit.png) · [Communication](../diagrams/analysis/communication/UC-08-undo-redo-edit.png) |
+| [UC-09](02-software-requirements.md#uc-09-leave-collaboration-session)<br>Leave Collaboration Session | BRQ-05, 09<br>BR-14, 15, 20, 32 | F-08, F-10 | [03 · UC-09](03-analysis-model.md#uc-09-leave-collaboration-session)<br>[Sequence](../diagrams/analysis/sequence/UC-09-leave-collaboration-session.png) · [Communication](../diagrams/analysis/communication/UC-09-leave-collaboration-session.png) |
+| [UC-10](02-software-requirements.md#uc-10-reconnect-and-resynchronize)<br>Reconnect and Resynchronize | BRQ-04<br>BR-29, 30, NFR-06 | F-07 | [03 · UC-10](03-analysis-model.md#uc-10-reconnect-and-resynchronize)<br>[Sequence](../diagrams/analysis/sequence/UC-10-reconnect-resynchronize.png) · [Communication](../diagrams/analysis/communication/UC-10-reconnect-resynchronize.png) |
+| [UC-11](02-software-requirements.md#uc-11-share-diagram-and-manage-access)<br>Share Diagram and Manage Access | BRQ-03<br>BR-03, 04, 05, 19 | F-02, F-12 | [03 · UC-11](03-analysis-model.md#uc-11-share-diagram-and-manage-access)<br>[Sequence](../diagrams/analysis/sequence/UC-11-share-manage-access.png) · [Communication](../diagrams/analysis/communication/UC-11-share-manage-access.png) |
+| [UC-12](02-software-requirements.md#uc-12-delete-diagram)<br>Delete Diagram | BRQ-01, 05<br>BR-01, 19 | F-09, F-10 | [03 · UC-12](03-analysis-model.md#uc-12-delete-diagram)<br>[Sequence](../diagrams/analysis/sequence/UC-12-delete-diagram.png) · [Communication](../diagrams/analysis/communication/UC-12-delete-diagram.png) |
+| [UC-13](02-software-requirements.md#uc-13-create-version-snapshot)<br>Create Version Snapshot | BRQ-07<br>BR-10, 17 | F-02, F-11 | [03 · UC-13](03-analysis-model.md#uc-13-create-version-snapshot)<br>[Sequence](../diagrams/analysis/sequence/UC-13-create-version-snapshot.png) · [Communication](../diagrams/analysis/communication/UC-13-create-version-snapshot.png) |
+| [UC-14](02-software-requirements.md#uc-14-view-version-history)<br>View Version History | BRQ-07<br>BR-10, 19 | F-02 | [03 · UC-14](03-analysis-model.md#uc-14-view-version-history)<br>[Sequence](../diagrams/analysis/sequence/UC-14-view-version-history.png) · [Communication](../diagrams/analysis/communication/UC-14-view-version-history.png) |
+| [UC-15](02-software-requirements.md#uc-15-restore-diagram-version)<br>Restore Diagram Version | BRQ-08<br>BR-11, 18, 24 | F-11 | [03 · UC-15](03-analysis-model.md#uc-15-restore-diagram-version)<br>[Sequence](../diagrams/analysis/sequence/UC-15-restore-diagram-version.png) · [Communication](../diagrams/analysis/communication/UC-15-restore-diagram-version.png) |
+| [UC-16](02-software-requirements.md#uc-16-manage-collaboration-session)<br>Manage Collaboration Session | BRQ-05, 09<br>BR-12, 14, 19, 32 | F-03, F-10 | [03 · UC-16](03-analysis-model.md#uc-16-manage-collaboration-session)<br>[Sequence](../diagrams/analysis/sequence/UC-16-manage-collaboration-session.png) · [Communication](../diagrams/analysis/communication/UC-16-manage-collaboration-session.png) |
 
-### Use Cases (UC-01 to UC-25) → Actors
+## Use case ownership
 
-| UC | Use Case | Actor (Lowest) | Module | Key BR | Interfaces |
-|---|---|---|---|---|---|
-| UC-01 | Manage Basic Account & Session | User | Basic | BR-19 | UI-01, COM-01 |
-| UC-02 | View Accessible Diagram Workspace/List | User | M2 | BR-02, BR-04 | UI-02, COM-01 |
-| UC-03 | Search Diagrams | User | M2 | BR-04 | UI-02, COM-01 |
-| UC-04 | Create New Diagram | User | M1 | BR-01, BR-02 | UI-03, COM-01 |
-| UC-05 | Open Diagram | User | M1, M2 | BR-04, BR-20 | UI-04, COM-01 |
-| UC-06 | View Shared Diagram Read-Only | Viewer | M1 | BR-09 | UI-04 |
-| UC-07 | Follow Real-Time Diagram Updates | Viewer | M4 | BR-16, BR-31, BR-36 | UI-04, COM-02 |
-| UC-08 | View Participants, Presence & Cursors | Viewer | M4 | BR-33, BR-34 | UI-05, COM-02 |
-| UC-09 | Join Collaboration Session | Viewer | M4 | BR-04, BR-12-14, BR-20, BR-30, BR-33 | UI-05, COM-02 |
-| UC-10 | Leave Collaboration Session | Viewer | M4 | BR-14, BR-15 | UI-05, COM-02 |
-| UC-11 | Reconnect & Resynchronize State | Viewer | M4 | BR-29, BR-30, NFR-06 | COM-02 |
-| UC-12 | Edit Diagram Content | Editor | M1 | BR-08, BR-25, BR-27, BR-35 | UI-04, COM-02 |
-| UC-13 | Participate in Real-Time Collaborative Editing | Editor | M1, M4 | BR-16, BR-21-22, BR-25-26, BR-28-29 | UI-04, COM-02 |
-| UC-14 | Save Diagram Changes | Editor | M2 | BR-17, BR-20, BR-23-24, BR-32, BR-37 | UI-04, COM-01 |
-| UC-15 | Import Diagram | Editor | M1 | BR-24 | UI-08, COM-01 |
-| UC-16 | Export Diagram | Editor | M1 | — | UI-08, COM-01 |
-| UC-17 | Create Version Snapshot | Editor | M5 | BR-17, BR-32 | UI-07, COM-01 |
-| UC-18 | Share Diagram — Invite & Grant Access | Owner | M3 | BR-01, BR-03-04 | UI-06, COM-01 |
-| UC-19 | Change or Revoke Access Permissions | Owner | M3 | BR-19 | UI-06, COM-01 |
-| UC-20 | Delete Diagram | Owner | M2 | BR-01 | UI-02, COM-01 |
-| UC-21 | Manage Diagram Settings | Owner | M3 | — | UI-06, COM-01 |
-| UC-22 | Manage Collaboration Sessions & Participant Access | Owner | M4 | — | UI-05, COM-01 |
-| UC-23 | View Version History & Details | Editor | M5 | BR-10 | UI-07, COM-01 |
-| UC-24 | Compare Two Versions | Editor | M5 | BR-10 | UI-07, COM-01 |
-| UC-25 | Restore Previous Version | Owner | M5 | BR-11, BR-18 | UI-07, COM-01 |
+Bảng dưới là phân bổ gợi ý theo 5 thành viên (M1–M5). Thay nhãn thành viên bằng tên thật khi nhóm chốt; mỗi use case phải có đặc tả, sequence diagram và communication diagram đi cùng.
 
-### Communication Diagrams (CD-01 to CD-21) → State Diagrams
-
-| CD | Communication Diagram | Related UC | State Impact |
-|---|---|---|---|
-| CD-01 | Create Diagram | UC-04 | None |
-| CD-02 | View Accessible List & Search Diagrams | UC-02, UC-03 | None |
-| CD-03 | Open Diagram & View Read-Only | UC-05, UC-06 | STD-03 (seed seq) |
-| CD-04 | Edit Diagram Content | UC-12 | STD-03, STD-04 |
-| CD-05 | Share Diagram — Invite, Grant & Redeem Share Link | UC-18 | STD-02 (if participant affected) |
-| CD-06 | Change/Revoke Access | UC-19 | STD-02 (forced disconnect) |
-| CD-07 | Join Collaboration Session | UC-09, UC-08 | STD-01, STD-02, STD-03 |
-| CD-08 | Real-time Collaborative Editing & Sync | UC-13 | STD-03 |
-| CD-09 | Presence & Remote Cursor | UC-08, UC-07 | STD-02 |
-| CD-10 | Leave Collaboration Session | UC-10 | STD-01, STD-02 |
-| CD-11 | Reconnect & Resync | UC-11 | STD-01, STD-02, STD-03 |
-| CD-12 | AutoSave & Create Version Snapshot | UC-14, UC-17 | STD-04, STD-05 |
-| CD-13 | View Version History | UC-23 | STD-05 (Idle→Viewing) |
-| CD-14 | Compare Two Versions | UC-24 | STD-05 |
-| CD-15 | Restore Version | UC-25 | STD-05, STD-03, STD-04 |
-| CD-16 | Delete Diagram | UC-20 | STD-01 (force end session) |
-| CD-17 | Import Diagram | UC-15 | STD-04 (Dirty→Flushing) |
-| CD-18 | Export Diagram | UC-16 | None |
-| CD-19 | Manage Settings & Session Admin | UC-21, UC-22 | STD-01, STD-02 |
-| CD-20 | Basic Account/Session | UC-01 | None |
-| CD-21 | Follow Real-Time Updates (Viewer) | UC-07 | STD-03 |
-
-### State Diagrams (STD-01 to STD-05)
-
-| STD | State Diagram | Controlling Service | Key States | Key BR |
-|---|---|---|---|---|
-| STD-01 | DiagramSession Lifecycle | CollaborationService | Created, Active (incl. GraceWaiting), Ended | BR-20, BR-32 |
-| STD-02 | SessionParticipant Connection | SessionParticipantService | Joined, Connected, Disconnected, Left | BR-13-15, BR-33 |
-| STD-03 | Synchronization State | SynchronizationService | Synchronized, Syncing, Buffering, GapDetected, Replaying, Resyncing, ConflictResolving | BR-21-22, BR-28-30 |
-| STD-04 | AutoSave Flush | AutoSaveService (delegates to FlushScheduler) | Clean, Dirty, Flushing, SnapshotDue, FinalFlushing, Failed | BR-17, BR-20, BR-23-24, BR-32, BR-37 |
-| STD-05 | Version/Restore Operations | VersionService | Idle, CreatingSnapshot, ViewingHistory, Comparing, Restoring, RestoreCompleted | BR-10-11, BR-17-18, BR-32 |
-
-### Non-Functional Requirements (NFR-01 to NFR-10)
-
-| NFR | Requirement | Verification | Relates To |
-|---|---|---|---|
-| NFR-01 | Responsive interaction | Profiler: cursor overlay mượt, không React rerender | BR-36, UI-04 |
-| NFR-02 | Real-time updates <500ms (p95) | Load test 100 WS clients, E2E latency metrics | BR-21-22, §11.3 |
-| NFR-03 | Multiple concurrent participants | Load test 100 WS clients | BR-16, §11.3 |
-| NFR-04 | Authorized access only | Server-side permission checks | BR-04, BR-19 |
-| NFR-05 | Preserve historical versions | Version list after restore | BR-11, BR-18 |
-| NFR-06 | Recover from temporary network interruptions | Reconnect handshake test | BR-29-30, UC-11 |
-| NFR-07 | Modern browsers | Browser compatibility matrix | UI-01 to UI-08 |
-| NFR-08 | Extensible diagram types | DiagramTypeRegistry test | UC-04, M1 |
-| NFR-09 | Structured editable storage | JSON round-trip test | M2 |
-| NFR-10 | Consistency under concurrency | Concurrent same-object test | BR-21-22, BR-25-26 |
-
-## Document Ownership
-
-| Role | Name/Team | Responsibility | Documents |
-|---|---|---|---|
-| Project Manager | TBD | Overall coordination, gates | All |
-| Business Analyst | TBD | Requirements gathering, BRD | 01 |
-| Requirements Lead | TBD | Use case modeling, SRS | 02 |
-| System Analyst | TBD | Analysis models (static & dynamic) | 03 |
-| Architect | TBD | Architecture viewpoints, design | 04 |
-| Developer Lead | TBD | Implementation, consistency | Backend, Frontend |
-| QA Lead | TBD | Testing, verification | Test plans, Load tests |
-
-## Phase Gates
-
-| Gate | Deliverables Required | Checklist | Owner |
-|---|---|---|---|
-| **GATE-A** (Phase A Exit) | T1.1-BRD to T1.7-TRACE | All BR-01 to BR-37 traced to ≥1 UC; no forbidden terms; UC-01 to UC-25 complete; DEC-01 to DEC-10 reflected | Requirements Lead |
-| **GATE-B1** (Analysis Static) | D2a-01 to D2a-05 | Inventory frozen; all class names canonical; no orphans | System Analyst |
-| **GATE-B2** (Analysis Dynamic) | CD-01 to CD-21 v2, STD-01 to STD-05 | All 25 UCs covered by CDs; all state impacts documented | System Analyst |
-| **GATE-C** (Design Complete) | ARCH-01, DCD-01, ERD-01, VP1-VP4, EVAL-01, V2-01, PIMPSM-01 | ≥3 viewpoints; PIM/PSM classified; design v2 after evaluation | Architect |
-
-## Cross-Reference: Diagrams ↔ Documents
-
-| Diagram ID | Diagram Name | Phase | Document | Section |
-|---|---|---|---|---|
-| DICS-A-UC-01 | Use Case Diagram | A | 02 | §3 Use Cases |
-| DICS-A-BP-01 to BP-05 | Business Process (BPMN) | A | 01 | §4 Business Processes |
-| DICS-B-D2a-01 | Context Diagram | B | 03 | §2.1 Context |
-| DICS-B-D2a-02 | Boundary Class Diagram | B | 03 | §2.2 Boundary |
-| DICS-B-D2a-03 | Entity Class Diagram | B | 03 | §2.3 Entity |
-| DICS-B-D2a-04 | Control Classes Hierarchy | B | 03 | §2.4 Control |
-| DICS-B-CD-01 to CD-21 | Communication Diagrams v2 | B | 03 | §3 Dynamic Analysis |
-| DICS-B-SEQ-01 to SEQ-20 | Sequence Diagrams | B | 03 | §3 (companions to CDs) |
-| DICS-B-STD-01 to STD-05 | State Diagrams | B | 03 | §4 Statecharts |
-| DICS-B-ACT-01 to ACT-03 | Activity Diagrams | B | 03 | §5 Activities |
-| DICS-C-ARCH-01 | Preliminary Architecture | C | 04 | §2 Architecture |
-| DICS-C-DCD-01 | Design Class Diagram | C | 04 | §3 Design Classes |
-| DICS-C-ERD-01 | Physical ERD | C | 04 | §4 Database Schema |
-| DICS-C-VP1-LOG | Logical Viewpoint | C | 04 | §5 Viewpoints |
-| DICS-C-VP2-PROC | Process/Concurrency Viewpoint | C | 04 | §5 Viewpoints |
-| DICS-C-VP3-DEP | Deployment Viewpoint | C | 04 | §5 Viewpoints |
-| DICS-C-VP4-DATA | Data/Persistence Viewpoint | C | 04 | §5 Viewpoints |
-| DICS-C-EVAL-01 | Design Evaluation Matrix | C | 04 | §6 Evaluation |
-| DICS-C-V2-01 | Improved Design v2 | C | 04 | §7 Design v2 |
-| DICS-C-PIMPSM-01 | PIM/PSM Classification | C | 04 | §8 PIM/PSM |
-
-## Version History
-
-| Version | Date | Changes | Author |
-|---|---|---|---|
-| 1.0 | 2024-12-15 | Initial traceability document | Team |
-| 1.1 | 2024-12-16 | Updated for Master Context v1.2 (BR-20 to BR-37, ephemeral channel, grace period) | Team |
-| 1.2 | 2024-12-16 | Complete traceability matrices for all phases | Team |
-
-## References
-
-- [DIS_Master_Project_Context.md](../DIS_Master_Project_Context.md) — v1.2 Source of Truth
-- [plan.md](../plan.md) — COMET/UML Implementation Plan (Items 1-13)
-- [topic.md](../topic.md) — SWD392 COMET Assignment
-- [01-business-requirements.md](01-business-requirements.md)
-- [02-software-requirements.md](02-software-requirements.md)
-- [03-analysis-model.md](03-analysis-model.md)
-- [04-architecture-design.md](04-architecture-design.md)
+| Slot | Thành viên | Use cases |
+|---|---|---|
+| M1 | Chưa phân công | UC-01, UC-02, UC-03 |
+| M2 | Chưa phân công | UC-04, UC-05, UC-06 |
+| M3 | Chưa phân công | UC-07, UC-08, UC-09 |
+| M4 | Chưa phân công | UC-10, UC-11, UC-12 |
+| M5 | Chưa phân công | UC-13, UC-14, UC-15, UC-16 |

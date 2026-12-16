@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant EC as EditorClient
+    participant RC as ReconnectController
+    participant YS as YjsSidecar
+    participant RB as ReplayBuffer
+    participant LDS as LiveDocumentStore
+    participant SL as SnapshotLoader
+    participant OB as OrderedBuffer
+    participant QT as QueuedTransactionStore
+
+    EC->>RC: transport disconnected
+    RC->>RC: exponential backoff
+    RC->>YS: JOIN clientId, lastSeq
+    YS->>LDS: getOrLoad(diagramId)
+    alt ring buffer covers lastSeq
+        YS->>RB: since(lastSeq)
+        RB-->>YS: ordered transactions
+        YS-->>RC: REPLAY transactions
+    else history unavailable
+        YS->>SL: load snapshot and serverSeq
+        SL-->>YS: full state
+        YS-->>RC: RESYNC_FULL_STATE
+    end
+    RC->>OB: reset(expectedSeq)
+    RC->>EC: apply replay or snapshot
+    RC->>QT: drain queued local transactions
+    QT-->>YS: send only after handshake
+    RC-->>EC: connected

@@ -1,0 +1,28 @@
+flowchart LR
+    EditorActor["&laquo;actor&raquo;<br/>EditorActor"]
+    CanvasUI["&laquo;object&raquo;<br/>CanvasUI"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    SynchronizationController["&laquo;object&raquo;<br/>SynchronizationController"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    SequenceService["&laquo;object&raquo;<br/>SequenceService"]
+    FlushScheduler["&laquo;object&raquo;<br/>FlushScheduler"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    EditorActor -->|"1: move object"| CanvasUI
+    CanvasUI -->|"2: Yjs update MOVE x, y"| YjsSidecar
+    YjsSidecar -->|"3: authz callback"| SynchronizationController
+    SynchronizationController -->|"4: canEdit(userId, diagramId)"| AccessController
+    AccessController -.->|"5: denied [unauthorized]"| SynchronizationController
+    SynchronizationController -.->|"6: reject transaction [unauthorized]"| YjsSidecar
+    YjsSidecar -.->|"7: rejection, no seq [unauthorized]"| CanvasUI
+    AccessController -.->|"8: allowed [authorized]"| SynchronizationController
+    SynchronizationController -->|"9: acquire per-diagram lock [authorized]"| LiveDocument
+    SynchronizationController -->|"10: apply Yjs transaction [authorized]"| LiveDocument
+    SynchronizationController -->|"11: assign serverSeq [authorized]"| SequenceService
+    SequenceService -->|"12: append replay ring-buffer [authorized]"| LiveDocument
+    SynchronizationController -->|"13: broadcast serverSeq, clientId, update [authorized]"| YjsSidecar
+    YjsSidecar -.->|"14: remote update to participants [authorized]"| CanvasUI
+    SynchronizationController -->|"15: release lock [authorized]"| LiveDocument
+    LiveDocument -.->|"16: mark dirty [authorized]"| FlushScheduler
+    FlushScheduler -->|"17: debounce flush Diagram.content [authorized]"| MySQL
+    CanvasUI -.->|"18: canvas updated [authorized]"| EditorActor

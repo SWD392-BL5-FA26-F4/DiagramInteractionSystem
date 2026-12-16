@@ -1,0 +1,75 @@
+erDiagram
+    USER {
+        bigint userId PK
+        varchar fullName
+        varchar email UK
+        varchar passwordHash
+        datetime createdAt
+    }
+    DIAGRAM {
+        bigint diagramId PK
+        bigint ownerId FK
+        varchar name
+        text description
+        varchar diagramType
+        json content
+        bigint currentVersionId FK
+        bigint serverSeq
+        bigint lastFlushedSeq
+        datetime flushedAt
+        bigint objectVersion "JPA @Version"
+        datetime createdAt
+        datetime updatedAt
+    }
+    DIAGRAM_VERSION {
+        bigint versionId PK
+        bigint diagramId FK
+        int versionNumber
+        json snapshot
+        bigint createdBy FK
+        varchar description
+        bigint sessionId FK
+        bigint serverSeq
+        enum source "MANUAL, FINAL_FLUSH, RESTORE"
+        datetime createdAt
+    }
+    DIAGRAM_SESSION {
+        bigint sessionId PK
+        bigint diagramId FK
+        enum status "ACTIVE, ENDED"
+        datetime startedAt
+        datetime endedAt
+        datetime lastActiveAt
+        json tempSnapshot
+        datetime lastSnapshotAt
+        bigint lastSnapshotSeq
+        bigint flushedSeq
+        datetime flushedAt
+        bigint activeDiagramId "generated, UNIQUE"
+        bigint finalFlushSessionId "generated, UNIQUE"
+    }
+    SESSION_PARTICIPANT {
+        bigint participantId PK
+        bigint sessionId FK
+        bigint userId FK
+        enum role
+        datetime joinedAt
+        datetime leftAt
+        enum connectionStatus
+    }
+    DIAGRAM_ACCESS {
+        bigint accessId PK
+        bigint diagramId FK
+        bigint userId FK
+        enum permission
+        datetime grantedAt
+    }
+
+    USER ||--o{ DIAGRAM : owns
+    DIAGRAM ||--o{ DIAGRAM_VERSION : has
+    DIAGRAM ||--o{ DIAGRAM_SESSION : has
+    DIAGRAM_SESSION ||--o{ SESSION_PARTICIPANT : contains
+    USER ||--o{ SESSION_PARTICIPANT : joins
+    DIAGRAM ||--o{ DIAGRAM_ACCESS : grants
+    USER ||--o{ DIAGRAM_ACCESS : receives
+    USER ||--o{ DIAGRAM_VERSION : creates

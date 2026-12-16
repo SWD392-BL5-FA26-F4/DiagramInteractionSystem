@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant OUI as OwnerUI
+    participant VC as VersionController
+    participant AC as AccessController
+    participant VR as VersionRepository
+    participant LDS as LiveDocumentStore
+    participant LK as PerDiagramLock
+    participant SQ as SequenceService
+    participant BG as BroadcastGateway
+    participant DR as DiagramRepository
+    participant MT as MetricRegistry
+
+    OUI->>VC: restore(versionId)
+    VC->>AC: requireOwner(userId, diagramId)
+    AC-->>VC: authorized
+    VC->>VR: loadSnapshot(versionId)
+    VR-->>VC: snapshot, serverSeq
+    VC->>LK: acquire(diagramId)
+    VC->>VR: insert RESTORE version
+    VC->>DR: update content and currentVersionId with @Version
+    DR-->>VC: committed
+    VC->>LDS: replaceAuthoritativeState(snapshot)
+    VC->>SQ: next(diagramId)
+    SQ->>BG: broadcast restore transaction
+    BG-->>OUI: participants receive restored state
+    VC->>LK: release(diagramId)
+    VC->>MT: record restore outcome
+    VC-->>OUI: restored as new version

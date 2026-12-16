@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    actor EditorActor
+    participant CanvasUI
+    participant DiagramEditorController
+    participant AccessController
+    participant Diagram
+    participant YjsSidecar
+    participant SynchronizationController
+    EditorActor->>CanvasUI: edit object fields
+    CanvasUI->>DiagramEditorController: applyLocalEdit(diagramId, objectId, fieldSet)
+    DiagramEditorController->>AccessController: requireEditRole(userId, diagramId)
+    AccessController-->>DiagramEditorController: authorized
+    DiagramEditorController->>Diagram: validate object and fields
+    DiagramEditorController->>YjsSidecar: Yjs transaction field-set
+    YjsSidecar->>SynchronizationController: authorize transaction
+    SynchronizationController-->>YjsSidecar: accepted
+    YjsSidecar-->>CanvasUI: transaction acknowledged
+    CanvasUI-->>EditorActor: render updated object

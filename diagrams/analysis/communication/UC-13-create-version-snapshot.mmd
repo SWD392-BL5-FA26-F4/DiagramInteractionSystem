@@ -1,0 +1,21 @@
+flowchart LR
+    OwnerActor["&laquo;actor&raquo;<br/>OwnerActor"]
+    VersionUI["&laquo;object&raquo;<br/>VersionUI"]
+    VersionController["&laquo;object&raquo;<br/>VersionController"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    DiagramVersion["&laquo;object&raquo;<br/>DiagramVersion"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    Diagram["&laquo;object&raquo;<br/>Diagram"]
+    OwnerActor -->|"1: create snapshot description"| VersionUI
+    VersionUI -->|"2: createManualVersion(diagramId, description)"| VersionController
+    VersionController -->|"3: requireOwner(userId, diagramId)"| AccessController
+    AccessController -.->|"4: authorized"| VersionController
+    VersionController -->|"5: serialize current state and serverSeq"| LiveDocument
+    LiveDocument -.->|"6: snapshot, serverSeq"| VersionController
+    VersionController -->|"7: new MANUAL version"| DiagramVersion
+    VersionController -->|"8: insert version"| MySQL
+    MySQL -.->|"9: versionId, versionNumber"| VersionController
+    VersionController -->|"10: update currentVersionId"| Diagram
+    VersionController -.->|"11: version created"| VersionUI
+    VersionUI -.->|"12: history updated"| OwnerActor

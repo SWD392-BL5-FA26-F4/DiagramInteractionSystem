@@ -1,0 +1,25 @@
+flowchart LR
+    EditorActor["&laquo;actor&raquo;<br/>EditorActor"]
+    SessionUI["&laquo;object&raquo;<br/>SessionUI"]
+    CollaborationController["&laquo;object&raquo;<br/>CollaborationController"]
+    SessionParticipant["&laquo;object&raquo;<br/>SessionParticipant"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    DiagramSession["&laquo;object&raquo;<br/>DiagramSession"]
+    SessionGraceSweeper["&laquo;object&raquo;<br/>SessionGraceSweeper"]
+    FlushScheduler["&laquo;object&raquo;<br/>FlushScheduler"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    DiagramVersion["&laquo;object&raquo;<br/>DiagramVersion"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    EditorActor -->|"1: leave collaboration"| SessionUI
+    SessionUI -->|"2: leave(sessionId, userId)"| CollaborationController
+    CollaborationController -->|"3: set leftAt"| SessionParticipant
+    CollaborationController -->|"4: detach awareness"| YjsSidecar
+    CollaborationController -.->|"5: session stays ACTIVE [other participants remain]"| SessionUI
+    CollaborationController -->|"6: mark inactive, lastActiveAt [last participant]"| DiagramSession
+    CollaborationController -->|"7: schedule grace 120s [last participant]"| SessionGraceSweeper
+    SessionGraceSweeper -->|"8: final flush [last participant]"| FlushScheduler
+    FlushScheduler -->|"9: write Diagram.content [last participant]"| MySQL
+    FlushScheduler -->|"10: create FINAL_FLUSH if changed [last participant]"| DiagramVersion
+    FlushScheduler -->|"11: ENDED, clear tempSnapshot [last participant]"| DiagramSession
+    FlushScheduler -->|"12: evict clean document [last participant]"| LiveDocument
+    SessionUI -.->|"13: left session"| EditorActor

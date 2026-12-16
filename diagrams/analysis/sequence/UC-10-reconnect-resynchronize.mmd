@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor EditorActor
+    participant ReconnectUI
+    participant SynchronizationController
+    participant YjsSidecar
+    participant CanvasUI
+    EditorActor->>ReconnectUI: connection lost
+    ReconnectUI->>SynchronizationController: retry with backoff
+    SynchronizationController->>YjsSidecar: JOIN clientId, lastSeq
+    alt ring-buffer covers lastSeq
+    YjsSidecar-->>SynchronizationController: REPLAY ordered transactions
+    else history unavailable
+    YjsSidecar-->>SynchronizationController: RESYNC_FULL_STATE snapshot
+    end
+    SynchronizationController->>CanvasUI: apply replay or snapshot
+    SynchronizationController->>YjsSidecar: drain queued local transactions
+    ReconnectUI-->>EditorActor: connected

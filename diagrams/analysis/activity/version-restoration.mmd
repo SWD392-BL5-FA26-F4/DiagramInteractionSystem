@@ -1,0 +1,42 @@
+flowchart TB
+    subgraph POOL["Pool: DIS - Version Restoration"]
+    direction TB
+        subgraph L1["Lane: Owner"]
+        direction LR
+            O1(["Start: owner opens history"])
+            O2["Select version to restore"]
+            O3["Confirm restoration"]
+            O4(["End: restored as a new version"])
+        end
+        subgraph L2["Lane: Version UI"]
+        direction LR
+            V1["Request restore versionId"]
+            V2["Show access denied"]
+            V3["Show restored version number"]
+        end
+        subgraph L3["Lane: Version Service"]
+        direction LR
+            S1["Authorize Owner"]
+            S2{"Owner?"}
+            S3["Acquire diagram lock"]
+            S4["Replace authoritative LiveDocument state"]
+            S5["Create RESTORE DiagramVersion"]
+        end
+        subgraph L4["Lane: Live and Sync"]
+        direction LR
+            Q1["Assign restore serverSeq"]
+            Q2["Broadcast restored state"]
+            Q3["Participants apply ordered update"]
+        end
+        subgraph L5["Lane: Persistence"]
+        direction LR
+            P1["Load selected snapshot"]
+            P2["Insert RESTORE version"]
+            P3["Update Diagram content and currentVersionId"]
+        end
+    end
+
+    O1 --> O2 --> O3 --> V1 --> S1 --> S2
+    S2 -->|No| V2
+    S2 -->|Yes| P1 --> S3 --> S4 --> Q1 --> Q2 --> Q3
+    S4 --> S5 --> P2 --> P3 --> V3 --> O4

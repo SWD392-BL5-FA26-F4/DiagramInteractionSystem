@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor OwnerActor
+    participant VersionUI
+    participant VersionController
+    participant AccessController
+    participant MySQL
+    participant LiveDocument
+    participant DiagramVersion
+    participant SequenceService
+    participant YjsSidecar
+    participant CanvasUI
+    OwnerActor->>VersionUI: restore version
+    VersionUI->>VersionController: restore(versionId)
+    VersionController->>AccessController: requireOwner(userId, diagramId)
+    AccessController-->>VersionController: authorized
+    VersionController->>MySQL: load selected snapshot
+    MySQL-->>VersionController: snapshot
+    VersionController->>LiveDocument: acquire diagram lock
+    VersionController->>DiagramVersion: create RESTORE version
+    VersionController->>MySQL: insert version and update Diagram @Version
+    MySQL-->>VersionController: committed
+    VersionController->>LiveDocument: replace authoritative state
+    VersionController->>SequenceService: assign restore serverSeq
+    SequenceService->>YjsSidecar: broadcast restore transaction
+    YjsSidecar-->>CanvasUI: participants receive restored state
+    VersionController->>LiveDocument: release diagram lock
+    VersionController-->>VersionUI: restored as new version

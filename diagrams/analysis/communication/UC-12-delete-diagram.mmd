@@ -1,0 +1,17 @@
+flowchart LR
+    OwnerActor["&laquo;actor&raquo;<br/>OwnerActor"]
+    WorkspaceUI["&laquo;object&raquo;<br/>WorkspaceUI"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    DiagramEditorController["&laquo;object&raquo;<br/>DiagramEditorController"]
+    DiagramSession["&laquo;object&raquo;<br/>DiagramSession"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    OwnerActor -->|"1: delete diagram"| WorkspaceUI
+    WorkspaceUI -->|"2: requireOwner(userId, diagramId)"| AccessController
+    AccessController -.->|"3: authorized"| WorkspaceUI
+    WorkspaceUI -->|"4: deleteDiagram(diagramId)"| DiagramEditorController
+    DiagramEditorController -->|"5: force end active sessions"| DiagramSession
+    DiagramEditorController -->|"6: evict after final flush"| LiveDocument
+    DiagramEditorController -->|"7: delete access, versions, participants, sessions, diagram"| MySQL
+    MySQL -.->|"8: deleted"| DiagramEditorController
+    DiagramEditorController -.->|"9: removed from workspace"| WorkspaceUI

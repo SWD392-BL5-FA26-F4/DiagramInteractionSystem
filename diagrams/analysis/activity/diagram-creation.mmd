@@ -1,0 +1,36 @@
+flowchart TB
+    subgraph POOL["Pool: DIS - Diagram Creation"]
+    direction TB
+        subgraph L1["Lane: User"]
+        direction LR
+            U1(["Start: authenticated user"])
+            U2["Click New Diagram"]
+            U3["Select diagram type"]
+            U4{"Type valid?"}
+            U5["Show type error"]
+            U6(["End: diagram created, user is Owner"])
+        end
+        subgraph L2["Lane: Editor UI"]
+        direction LR
+            E1["Show creation error"]
+            E2["Open editor with blank canvas"]
+        end
+        subgraph L3["Lane: Application Service"]
+        direction LR
+            S1["DiagramEditorController.createDiagram"]
+            S2["Authorize authenticated user"]
+            S3["Create Diagram with ownerId"]
+        end
+        subgraph L4["Lane: Persistence"]
+        direction LR
+            P1["Persist Diagram row"]
+            P2{"Save successful?"}
+            P3["Rollback transaction"]
+        end
+    end
+
+    U1 --> U2 --> U3 --> U4
+    U4 -->|No| U5 --> U2
+    U4 -->|Yes| S1 --> S2 --> S3 --> P1 --> P2
+    P2 -->|No| P3 --> E1 --> U2
+    P2 -->|Yes| E2 --> U6

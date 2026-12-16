@@ -1,0 +1,22 @@
+flowchart LR
+    EditorActor["&laquo;actor&raquo;<br/>EditorActor"]
+    EditorUI["&laquo;object&raquo;<br/>EditorUI"]
+    CollaborationController["&laquo;object&raquo;<br/>CollaborationController"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    DiagramSession["&laquo;object&raquo;<br/>DiagramSession"]
+    SessionParticipant["&laquo;object&raquo;<br/>SessionParticipant"]
+    SynchronizationController["&laquo;object&raquo;<br/>SynchronizationController"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    EditorActor -->|"1: join collaboration"| EditorUI
+    EditorUI -->|"2: join(diagramId, userId)"| CollaborationController
+    CollaborationController -->|"3: checkMembershipAtSubscribe(userId, diagramId)"| AccessController
+    AccessController -.->|"4: role or denied"| CollaborationController
+    CollaborationController -.->|"5: access denied [denied]"| EditorUI
+    CollaborationController -->|"6: getOrCreateActive(diagramId) [allowed]"| DiagramSession
+    DiagramSession -.->|"7: session [allowed]"| CollaborationController
+    CollaborationController -->|"8: create joinedAt, role [allowed]"| SessionParticipant
+    CollaborationController -->|"9: attach participant [allowed]"| SynchronizationController
+    SynchronizationController -->|"10: JOIN lastSeq [allowed]"| YjsSidecar
+    YjsSidecar -.->|"11: replay or resync [allowed]"| SynchronizationController
+    SynchronizationController -.->|"12: connected [allowed]"| EditorUI
+    EditorUI -.->|"13: participant list visible [allowed]"| EditorActor

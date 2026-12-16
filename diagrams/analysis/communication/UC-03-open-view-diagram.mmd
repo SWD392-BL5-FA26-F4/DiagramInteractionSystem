@@ -1,0 +1,20 @@
+flowchart LR
+    ViewerActor["&laquo;actor&raquo;<br/>ViewerActor"]
+    WorkspaceUI["&laquo;object&raquo;<br/>WorkspaceUI"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    DiagramEditorController["&laquo;object&raquo;<br/>DiagramEditorController"]
+    EditorUI["&laquo;object&raquo;<br/>EditorUI"]
+    CanvasUI["&laquo;object&raquo;<br/>CanvasUI"]
+    ViewerActor -->|"1: open diagram"| WorkspaceUI
+    WorkspaceUI -->|"2: resolveEffectiveRole(userId, diagramId)"| AccessController
+    AccessController -->|"3: load owner and DiagramAccess"| MySQL
+    MySQL -.->|"4: ownership and grants"| AccessController
+    AccessController -.->|"5: effective role"| WorkspaceUI
+    WorkspaceUI -.->|"6: access denied [no access]"| ViewerActor
+    WorkspaceUI -->|"7: loadDiagram(diagramId) [Viewer or higher]"| DiagramEditorController
+    DiagramEditorController -->|"8: select Diagram content [Viewer or higher]"| MySQL
+    MySQL -.->|"9: content and metadata [Viewer or higher]"| DiagramEditorController
+    DiagramEditorController -.->|"10: open diagram [Viewer or higher]"| EditorUI
+    EditorUI -->|"11: render content read-only or editable [Viewer or higher]"| CanvasUI
+    CanvasUI -.->|"12: diagram view [Viewer or higher]"| ViewerActor

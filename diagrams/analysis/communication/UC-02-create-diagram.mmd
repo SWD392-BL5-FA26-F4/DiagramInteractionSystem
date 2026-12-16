@@ -1,0 +1,19 @@
+flowchart LR
+    UserActor["&laquo;actor&raquo;<br/>UserActor"]
+    WorkspaceUI["&laquo;object&raquo;<br/>WorkspaceUI"]
+    DiagramEditorController["&laquo;object&raquo;<br/>DiagramEditorController"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    Diagram["&laquo;object&raquo;<br/>Diagram"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    EditorUI["&laquo;object&raquo;<br/>EditorUI"]
+    UserActor -->|"1: create diagram name, type"| WorkspaceUI
+    WorkspaceUI -->|"2: createDiagram(userId, name, typeId)"| DiagramEditorController
+    DiagramEditorController -->|"3: requireAuthenticated(userId)"| AccessController
+    AccessController -.->|"4: authenticated"| DiagramEditorController
+    DiagramEditorController -->|"5: new Diagram(ownerId, typeId)"| Diagram
+    DiagramEditorController -->|"6: insert Diagram"| MySQL
+    MySQL -.->|"7: diagramId"| DiagramEditorController
+    DiagramEditorController -->|"8: create empty live document"| LiveDocument
+    DiagramEditorController -.->|"9: open editor"| EditorUI
+    EditorUI -.->|"10: blank canvas, role Owner"| UserActor

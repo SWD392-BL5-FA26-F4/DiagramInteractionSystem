@@ -1,0 +1,115 @@
+classDiagram
+    direction TB
+    namespace Domain {
+        class User {
+            +Long userId
+            +String email
+        }
+        class Diagram {
+            +Long diagramId
+            +JSON content
+            +Long serverSeq
+            +Long objectVersion
+        }
+        class DiagramVersion {
+            +Long versionId
+            +Integer versionNumber
+            +JSON snapshot
+            +VersionSource source
+        }
+        class DiagramSession {
+            +Long sessionId
+            +SessionStatus status
+            +JSON tempSnapshot
+            +Instant lastActiveAt
+        }
+        class SessionParticipant {
+            +Long participantId
+            +DiagramRole role
+            +ConnectionStatus connectionStatus
+        }
+        class DiagramAccess {
+            +Long accessId
+            +Permission permission
+        }
+    }
+    namespace Application {
+        class DiagramEditorController
+        class AccessController
+        class CollaborationController
+        class VersionController
+        class SessionController
+    }
+    namespace Runtime {
+        class LiveDocumentStore {
+            +acquire(diagramId)
+            +getOrLoad(diagramId)
+            +evictIfClean(diagramId)
+        }
+        class LiveDocument {
+            +YDoc doc
+            +Long serverSeq
+            +boolean dirty
+        }
+        class SequenceService {
+            +long next(diagramId)
+            +append(transaction)
+        }
+        class ReplayBuffer {
+            +boolean covers(lastSeq)
+            +List since(lastSeq)
+        }
+        class FlushScheduler {
+            +markDirty(diagramId)
+            +flushDue()
+        }
+        class SnapshotScheduler
+        class SessionGraceSweeper
+        class MembershipCache
+    }
+    namespace Infrastructure {
+        class DiagramRepository
+        class VersionRepository
+        class AccessRepository
+        class SessionRepository
+        class ParticipantRepository
+        class YjsGateway
+        class MetricRegistry
+    }
+    namespace Client {
+        class WorkspaceUI
+        class EditorUI
+        class CanvasUI
+        class PresenceUI
+        class UndoManager
+        class OrderedBuffer
+    }
+
+    Diagram "1" -- "0..*" DiagramVersion
+    Diagram "1" -- "0..*" DiagramSession
+    Diagram "1" -- "0..*" DiagramAccess
+    DiagramSession "1" -- "0..*" SessionParticipant
+    User "1" -- "0..*" DiagramAccess
+    User "1" -- "0..*" SessionParticipant
+    DiagramEditorController --> AccessController
+    CollaborationController --> AccessController
+    VersionController --> AccessController
+    SessionController --> AccessController
+    DiagramEditorController --> DiagramRepository
+    VersionController --> VersionRepository
+    CollaborationController --> SessionRepository
+    SessionController --> ParticipantRepository
+    CollaborationController --> LiveDocumentStore
+    VersionController --> LiveDocumentStore
+    LiveDocumentStore --> LiveDocument
+    LiveDocumentStore --> SequenceService
+    SequenceService --> ReplayBuffer
+    SessionController --> FlushScheduler
+    SessionController --> SessionGraceSweeper
+    SnapshotScheduler --> FlushScheduler
+    FlushScheduler --> DiagramRepository
+    FlushScheduler --> MetricRegistry
+    CanvasUI --> OrderedBuffer
+    CanvasUI --> UndoManager
+    EditorUI --> YjsGateway
+    WorkspaceUI --> DiagramEditorController

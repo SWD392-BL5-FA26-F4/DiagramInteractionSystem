@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor OwnerActor
+    participant WorkspaceUI
+    participant AccessController
+    participant DiagramEditorController
+    participant DiagramSession
+    participant LiveDocument
+    participant MySQL
+    OwnerActor->>WorkspaceUI: delete diagram
+    WorkspaceUI->>AccessController: requireOwner(userId, diagramId)
+    AccessController-->>WorkspaceUI: authorized
+    WorkspaceUI->>DiagramEditorController: deleteDiagram(diagramId)
+    DiagramEditorController->>DiagramSession: force end active sessions
+    DiagramEditorController->>LiveDocument: evict after final flush
+    DiagramEditorController->>MySQL: delete access, versions, participants, sessions, diagram
+    MySQL-->>DiagramEditorController: deleted
+    DiagramEditorController-->>WorkspaceUI: removed from workspace

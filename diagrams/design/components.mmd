@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph FRONT["Web Client"]
+    direction LR
+        C1[["Workspace Component"]]
+        C2[["Diagram Editor Component"]]
+        C3[["Collaboration Client Component"]]
+        C4[["Presence Overlay Component"]]
+        C5[["Share and Version Component"]]
+    end
+    subgraph BACK["Spring Boot Application"]
+    direction LR
+        C6[["REST API Component"]]
+        C7[["Authorization Component"]]
+        C8[["Diagram Management Component"]]
+        C9[["Collaboration Coordination Component"]]
+        C10[["Version Management Component"]]
+        C11[["Flush Scheduler Component"]]
+    end
+    subgraph SIDE["Collaboration Sidecar"]
+    direction LR
+        C12[["Yjs Session Component"]]
+        C13[["Sequence and Replay Component"]]
+        C14[["LiveDocument Registry Component"]]
+    end
+    subgraph INFRA["Infrastructure"]
+    direction LR
+        C15[["MySQL Adapter"]]
+        C16[["Flyway Migration Component"]]
+        C17[["Metrics Component"]]
+    end
+
+    C1 --> C6
+    C2 --> C6
+    C3 --> C12
+    C4 --> C12
+    C5 --> C6
+    C6 --> C7
+    C6 --> C8
+    C6 --> C9
+    C6 --> C10
+    C7 --> C9
+    C9 --> C11
+    C9 --> C12
+    C12 --> C13
+    C12 --> C14
+    C8 --> C15
+    C10 --> C15
+    C11 --> C15
+    C9 --> C15
+    C16 --> C15
+    BACK --> C17
+    SIDE --> C17

@@ -1,0 +1,48 @@
+flowchart TB
+    subgraph POOL["Pool: DIS - Join Collaboration Session"]
+    direction TB
+        subgraph L1["Lane: User / Editor"]
+        direction LR
+            U1(["Start: diagram opened"])
+            U2["Click Join Collaboration"]
+            U3["Show Access Denied"]
+            U4(["End: denied"])
+            U5(["End: joined as Editor or Viewer"])
+        end
+        subgraph L2["Lane: Client UI"]
+        direction LR
+            E1["Disable editing until handshake completes"]
+            E2["Show participants and presence"]
+            E3["Show reconnecting banner"]
+        end
+        subgraph L3["Lane: Collaboration Service"]
+        direction LR
+            C1["Check membership in RAM authz cache"]
+            C2{"Has access?"}
+            C3["Get or create ACTIVE DiagramSession"]
+            C4["Create SessionParticipant joinedAt, role"]
+        end
+        subgraph L4["Lane: Synchronization Service"]
+        direction LR
+            S1["Receive JOIN clientId, lastSeq"]
+            S2{"Ring-buffer covers lastSeq?"}
+            S3["REPLAY ordered transactions"]
+            S4["RESYNC_FULL_STATE snapshot, serverSeq"]
+            S5["Mark client ready"]
+            S6["Connection lost: exponential backoff"]
+        end
+        subgraph L5["Lane: Presence"]
+        direction LR
+            R1["Publish Awareness state"]
+            R2["Broadcast presence to participants"]
+        end
+    end
+
+    U1 --> U2 --> C1 --> C2
+    C2 -->|No| U3 --> U4
+    C2 -->|Yes| C3 --> C4 --> S1 --> S2
+    S2 -->|Yes| S3 --> S5
+    S2 -->|No| S4 --> S5
+    S5 --> E1 --> R1 --> R2 --> E2 --> U5
+    S5 --> S6 --> S1
+    E3 -.-> S6

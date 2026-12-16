@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> Active
+    state Active {
+        [*] --> Occupied
+        Occupied --> WaitingGrace : last participant leaves
+        WaitingGrace --> Occupied : rejoin or activity
+        WaitingGrace --> Closing : now - lastActiveAt > 2 minutes
+        Closing --> [*] : final flush complete
+    }
+    Active --> Ended : owner force end
+    Ended --> [*]

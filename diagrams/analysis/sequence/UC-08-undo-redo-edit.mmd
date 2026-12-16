@@ -1,0 +1,16 @@
+sequenceDiagram
+    autonumber
+    actor EditorActor
+    participant CanvasUI
+    participant UndoManager
+    participant YjsSidecar
+    participant SynchronizationController
+    participant SequenceService
+    EditorActor->>CanvasUI: undo or redo
+    CanvasUI->>UndoManager: select inverse local transaction
+    UndoManager->>YjsSidecar: send inverse Yjs transaction
+    YjsSidecar->>SynchronizationController: authz callback
+    SynchronizationController->>SequenceService: assign serverSeq
+    SequenceService->>YjsSidecar: broadcast inverse update
+    YjsSidecar-->>CanvasUI: apply inverse update
+    CanvasUI-->>EditorActor: previous state restored

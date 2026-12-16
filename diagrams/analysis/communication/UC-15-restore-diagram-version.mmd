@@ -1,0 +1,27 @@
+flowchart LR
+    OwnerActor["&laquo;actor&raquo;<br/>OwnerActor"]
+    VersionUI["&laquo;object&raquo;<br/>VersionUI"]
+    VersionController["&laquo;object&raquo;<br/>VersionController"]
+    AccessController["&laquo;object&raquo;<br/>AccessController"]
+    MySQL["&laquo;object&raquo;<br/>MySQL"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    DiagramVersion["&laquo;object&raquo;<br/>DiagramVersion"]
+    SequenceService["&laquo;object&raquo;<br/>SequenceService"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    CanvasUI["&laquo;object&raquo;<br/>CanvasUI"]
+    OwnerActor -->|"1: restore version"| VersionUI
+    VersionUI -->|"2: restore(versionId)"| VersionController
+    VersionController -->|"3: requireOwner(userId, diagramId)"| AccessController
+    AccessController -.->|"4: authorized"| VersionController
+    VersionController -->|"5: load selected snapshot"| MySQL
+    MySQL -.->|"6: snapshot"| VersionController
+    VersionController -->|"7: acquire diagram lock"| LiveDocument
+    VersionController -->|"8: create RESTORE version"| DiagramVersion
+    VersionController -->|"9: insert version and update Diagram @Version"| MySQL
+    MySQL -.->|"10: committed"| VersionController
+    VersionController -->|"11: replace authoritative state"| LiveDocument
+    VersionController -->|"12: assign restore serverSeq"| SequenceService
+    SequenceService -->|"13: broadcast restore transaction"| YjsSidecar
+    YjsSidecar -.->|"14: participants receive restored state"| CanvasUI
+    VersionController -->|"15: release diagram lock"| LiveDocument
+    VersionController -.->|"16: restored as new version"| VersionUI

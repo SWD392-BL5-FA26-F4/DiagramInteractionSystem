@@ -1,0 +1,75 @@
+classDiagram
+    direction LR
+    class User {
+        +Long userId
+        +String fullName
+        +String email
+        +String passwordHash
+        +Instant createdAt
+    }
+    class Diagram {
+        +Long diagramId
+        +Long ownerId
+        +String name
+        +String description
+        +String diagramType
+        +JSON content
+        +Long currentVersionId
+        +Long serverSeq
+        +Long lastFlushedSeq
+        +Instant flushedAt
+        +Long objectVersion
+        +Instant createdAt
+        +Instant updatedAt
+    }
+    class DiagramVersion {
+        +Long versionId
+        +Long diagramId
+        +Integer versionNumber
+        +JSON snapshot
+        +Long createdBy
+        +String description
+        +Long sessionId
+        +Long serverSeq
+        +VersionSource source
+        +Instant createdAt
+    }
+    class DiagramSession {
+        +Long sessionId
+        +Long diagramId
+        +SessionStatus status
+        +Instant startedAt
+        +Instant endedAt
+        +Instant lastActiveAt
+        +JSON tempSnapshot
+        +Instant lastSnapshotAt
+        +Long lastSnapshotSeq
+        +Long flushedSeq
+        +Instant flushedAt
+        +Long activeDiagramId
+    }
+    class SessionParticipant {
+        +Long participantId
+        +Long sessionId
+        +Long userId
+        +DiagramRole role
+        +Instant joinedAt
+        +Instant leftAt
+        +ConnectionStatus connectionStatus
+    }
+    class DiagramAccess {
+        +Long accessId
+        +Long diagramId
+        +Long userId
+        +Permission permission
+        +Instant grantedAt
+    }
+
+    User "1" --> "0..*" Diagram : owns
+    Diagram "1" --> "0..*" DiagramVersion : has
+    Diagram "1" --> "0..*" DiagramSession : has
+    DiagramSession "1" --> "0..*" SessionParticipant : contains
+    User "1" --> "0..*" SessionParticipant : participates
+    Diagram "1" --> "0..*" DiagramAccess : grants
+    User "1" --> "0..*" DiagramAccess : receives
+    User "1" --> "0..*" DiagramVersion : creates

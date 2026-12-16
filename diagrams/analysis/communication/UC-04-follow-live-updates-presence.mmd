@@ -1,0 +1,19 @@
+flowchart LR
+    ViewerActor["&laquo;actor&raquo;<br/>ViewerActor"]
+    EditorUI["&laquo;object&raquo;<br/>EditorUI"]
+    SynchronizationController["&laquo;object&raquo;<br/>SynchronizationController"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    LiveDocument["&laquo;object&raquo;<br/>LiveDocument"]
+    CanvasUI["&laquo;object&raquo;<br/>CanvasUI"]
+    AwarenessChannel["&laquo;object&raquo;<br/>AwarenessChannel"]
+    PresenceUI["&laquo;object&raquo;<br/>PresenceUI"]
+    ViewerActor -->|"1: open shared diagram"| EditorUI
+    EditorUI -->|"2: subscribe(diagramId, lastSeq)"| SynchronizationController
+    SynchronizationController -->|"3: JOIN clientId, lastSeq"| YjsSidecar
+    YjsSidecar -.->|"4: REPLAY ordered transactions [replay available]"| SynchronizationController
+    YjsSidecar -.->|"5: RESYNC_FULL_STATE snapshot, serverSeq [history unavailable]"| SynchronizationController
+    SynchronizationController -->|"6: attach observer"| LiveDocument
+    SynchronizationController -.->|"7: apply current state"| CanvasUI
+    YjsSidecar -.->|"8: presence update"| AwarenessChannel
+    AwarenessChannel -.->|"9: participants and cursors"| PresenceUI
+    PresenceUI -.->|"10: live view"| ViewerActor

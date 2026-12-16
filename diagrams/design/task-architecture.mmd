@@ -1,0 +1,49 @@
+flowchart LR
+    subgraph BROWSER["Browser Node"]
+    direction TB
+        UI_TASK["UI Event Task"]
+        Y_TASK["Yjs Client Task"]
+        AW_TASK["Awareness / rAF Task"]
+        BUF_TASK["Ordered Buffer Task"]
+        UNDO_TASK["Undo Stack Task"]
+    end
+    subgraph SPRING["Spring Boot Node"]
+    direction TB
+        REST_TASK["REST and STOMP Task"]
+        AUTH_TASK["Authz / Membership Cache Task"]
+        FLUSH_TASK["Flush Writer Task"]
+        SWEEP_TASK["Grace Sweeper Task"]
+        VERSION_TASK["Version Task"]
+    end
+    subgraph SIDECAR["Node.js Collaboration Sidecar"]
+    direction TB
+        WS_TASK["WebSocket Session Task"]
+        LOCK_TASK["Per-diagram Serialization Task"]
+        SEQ_TASK["Sequence and Broadcast Task"]
+        LIVE_TASK["LiveDocument Registry Task"]
+    end
+    subgraph DBNODE["MySQL Node"]
+        DB_TASK[("Transaction and Index I/O")]
+    end
+    subgraph OBS["Observability"]
+        METRIC["Prometheus Scrape"]
+    end
+
+    UI_TASK --> Y_TASK
+    Y_TASK <-->|WebSocket binary| WS_TASK
+    AW_TASK <-->|Awareness| WS_TASK
+    WS_TASK <--> BUF_TASK
+    UNDO_TASK --> Y_TASK
+    WS_TASK --> LOCK_TASK --> LIVE_TASK
+    LOCK_TASK --> SEQ_TASK
+    SEQ_TASK --> WS_TASK
+    WS_TASK <-->|authz callback| AUTH_TASK
+    LIVE_TASK -->|persist callback| FLUSH_TASK
+    REST_TASK --> AUTH_TASK
+    REST_TASK --> VERSION_TASK
+    SWEEP_TASK --> FLUSH_TASK
+    FLUSH_TASK --> DB_TASK
+    VERSION_TASK --> DB_TASK
+    AUTH_TASK --> DB_TASK
+    SPRING --> METRIC
+    SIDECAR --> METRIC

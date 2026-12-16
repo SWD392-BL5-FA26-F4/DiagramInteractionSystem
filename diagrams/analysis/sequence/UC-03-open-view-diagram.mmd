@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor ViewerActor
+    participant WorkspaceUI
+    participant AccessController
+    participant MySQL
+    participant DiagramEditorController
+    participant EditorUI
+    participant CanvasUI
+    ViewerActor->>WorkspaceUI: open diagram
+    WorkspaceUI->>AccessController: resolveEffectiveRole(userId, diagramId)
+    AccessController->>MySQL: load owner and DiagramAccess
+    MySQL-->>AccessController: ownership and grants
+    AccessController-->>WorkspaceUI: effective role
+    alt no access
+    WorkspaceUI-->>ViewerActor: access denied
+    else Viewer or higher
+    WorkspaceUI->>DiagramEditorController: loadDiagram(diagramId)
+    DiagramEditorController->>MySQL: select Diagram content
+    MySQL-->>DiagramEditorController: content and metadata
+    DiagramEditorController-->>EditorUI: open diagram
+    EditorUI->>CanvasUI: render content read-only or editable
+    CanvasUI-->>ViewerActor: diagram view
+    end

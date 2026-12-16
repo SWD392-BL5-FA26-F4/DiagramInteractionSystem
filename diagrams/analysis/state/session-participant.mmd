@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Joined
+    Joined --> Connected : handshake complete
+    Connected --> Disconnected : transport lost
+    Disconnected --> Connected : reconnect before grace end
+    Connected --> Left : leave
+    Disconnected --> Left : session ends or membership evicted
+    Left --> [*]

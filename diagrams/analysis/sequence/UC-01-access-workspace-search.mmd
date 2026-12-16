@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor UserActor
+    participant WorkspaceUI
+    participant AccessController
+    participant MySQL
+    UserActor->>WorkspaceUI: open workspace
+    WorkspaceUI->>AccessController: loadAccessibleDiagrams(userId)
+    AccessController->>MySQL: select owned and granted diagrams
+    MySQL-->>AccessController: diagram summaries
+    AccessController-->>WorkspaceUI: authorized list
+    WorkspaceUI-->>UserActor: render workspace
+    UserActor->>WorkspaceUI: search keyword
+    WorkspaceUI->>AccessController: searchAccessibleDiagrams(userId, keyword)
+    AccessController->>MySQL: filter by name or description
+    MySQL-->>AccessController: matching summaries
+    AccessController-->>WorkspaceUI: filtered list
+    WorkspaceUI-->>UserActor: render results

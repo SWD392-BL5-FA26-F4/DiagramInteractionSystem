@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Disconnected
+    Disconnected --> Handshaking : JOIN clientId, lastSeq
+    Handshaking --> Replaying : ring-buffer covers lastSeq
+    Handshaking --> Resyncing : history unavailable
+    Replaying --> Ready : ordered replay applied
+    Resyncing --> Ready : full state applied
+    Ready --> Ready : seq = lastApplied + 1
+    Ready --> Ready : duplicate seq discarded
+    Ready --> BufferingGap : seq > lastApplied + 1
+    BufferingGap --> Ready : REQUEST_REPLAY applied
+    Ready --> Disconnected : transport lost

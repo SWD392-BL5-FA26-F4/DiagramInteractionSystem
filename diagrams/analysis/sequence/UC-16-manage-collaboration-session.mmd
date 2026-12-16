@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor OwnerActor
+    participant SessionUI
+    participant SessionController
+    participant MySQL
+    participant AccessController
+    participant FlushScheduler
+    participant DiagramVersion
+    participant DiagramSession
+    participant YjsSidecar
+    participant LiveDocument
+    OwnerActor->>SessionUI: inspect active session
+    SessionUI->>SessionController: getActiveSession(diagramId)
+    SessionController->>MySQL: query DiagramSession and participants
+    MySQL-->>SessionController: session rows
+    SessionController-->>SessionUI: participants, status
+    OwnerActor->>SessionUI: force end session
+    SessionUI->>SessionController: endSession(sessionId)
+    SessionController->>AccessController: requireOwner
+    AccessController-->>SessionController: authorized
+    SessionController->>FlushScheduler: final flush now
+    FlushScheduler->>MySQL: write content and clear tempSnapshot
+    FlushScheduler->>DiagramVersion: create FINAL_FLUSH if changed
+    SessionController->>DiagramSession: set ENDED, endedAt
+    SessionController->>YjsSidecar: disconnect participants
+    SessionController->>LiveDocument: evict clean document
+    SessionController-->>SessionUI: session ended

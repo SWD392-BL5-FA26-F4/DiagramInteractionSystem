@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Clean
+    Clean --> Dirty : accepted transaction
+    Dirty --> Dirty : new transaction resets debounce
+    Dirty --> FlushDue : debounce 250-1000 ms
+    Dirty --> SnapshotDue : 5 s snapshot timer
+    FlushDue --> Flushing : acquire writer and diagram lock
+    SnapshotDue --> Flushing : acquire writer and diagram lock
+    Flushing --> Clean : write succeeds, seq advanced
+    Flushing --> Dirty : optimistic-lock retry exhausted
+    Flushing --> Dirty : transient failure, retry later
+    Clean --> Clean : snapshot coalesced with flushed content

@@ -1,0 +1,14 @@
+flowchart LR
+    EditorActor["&laquo;actor&raquo;<br/>EditorActor"]
+    ReconnectUI["&laquo;object&raquo;<br/>ReconnectUI"]
+    SynchronizationController["&laquo;object&raquo;<br/>SynchronizationController"]
+    YjsSidecar["&laquo;object&raquo;<br/>YjsSidecar"]
+    CanvasUI["&laquo;object&raquo;<br/>CanvasUI"]
+    EditorActor -->|"1: connection lost"| ReconnectUI
+    ReconnectUI -->|"2: retry with backoff"| SynchronizationController
+    SynchronizationController -->|"3: JOIN clientId, lastSeq"| YjsSidecar
+    YjsSidecar -.->|"4: REPLAY ordered transactions [ring-buffer covers lastSeq]"| SynchronizationController
+    YjsSidecar -.->|"5: RESYNC_FULL_STATE snapshot [history unavailable]"| SynchronizationController
+    SynchronizationController -->|"6: apply replay or snapshot"| CanvasUI
+    SynchronizationController -->|"7: drain queued local transactions"| YjsSidecar
+    ReconnectUI -.->|"8: connected"| EditorActor

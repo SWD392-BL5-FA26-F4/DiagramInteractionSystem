@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    actor UserActor
+    participant WorkspaceUI
+    participant DiagramEditorController
+    participant AccessController
+    participant Diagram
+    participant MySQL
+    participant LiveDocument
+    participant EditorUI
+    UserActor->>WorkspaceUI: create diagram name, type
+    WorkspaceUI->>DiagramEditorController: createDiagram(userId, name, typeId)
+    DiagramEditorController->>AccessController: requireAuthenticated(userId)
+    AccessController-->>DiagramEditorController: authenticated
+    DiagramEditorController->>Diagram: new Diagram(ownerId, typeId)
+    DiagramEditorController->>MySQL: insert Diagram
+    MySQL-->>DiagramEditorController: diagramId
+    DiagramEditorController->>LiveDocument: create empty live document
+    DiagramEditorController-->>EditorUI: open editor
+    EditorUI-->>UserActor: blank canvas, role Owner

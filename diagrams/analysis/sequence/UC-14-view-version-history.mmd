@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor OwnerActor
+    participant VersionUI
+    participant VersionController
+    participant AccessController
+    participant MySQL
+    OwnerActor->>VersionUI: open history
+    VersionUI->>VersionController: listVersions(diagramId)
+    VersionController->>AccessController: requireOwner(userId, diagramId)
+    VersionController->>MySQL: select versions ordered
+    MySQL-->>VersionController: version rows
+    VersionController-->>VersionUI: history
+    VersionUI-->>OwnerActor: render versions
+    OwnerActor->>VersionUI: inspect version details
+    VersionUI->>VersionController: getVersion(versionId)
+    VersionController->>MySQL: select snapshot metadata
+    VersionController-->>VersionUI: details
