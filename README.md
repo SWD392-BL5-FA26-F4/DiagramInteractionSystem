@@ -11,6 +11,7 @@
 | 02 | [Software Requirements Specification](docs/02-software-requirements.md) | Actors, use cases (UC-01 to UC-25), business rules (BR-01 to BR-37), interfaces (UI/SW/HW/COM), NFRs (NFR-01 to NFR-10) |
 | 03 | [Analysis Model](docs/03-analysis-model.md) | Static model (D2a-01 to D2a-05), dynamic interactions (CD-01 to CD-21 v2), statecharts (STD-01 to STD-05), activity diagrams (ACT-01 to ACT-03) |
 | 04 | [Architecture & Detailed Design](docs/04-architecture-design.md) | Architecture viewpoints, design decisions (ADR-01 to ADR-10), evaluation, class specifications, database schema (ERD-01), PIM/PSM classification |
+| 05 | [Deployment Guide](docs/05-deployment-guide.md) | Free-tier production deployment on a VM: Docker Compose, Caddy TLS, backups, monitoring, troubleshooting |
 
 The original project context is in [DIS_Master_Project_Context.md](DIS_Master_Project_Context.md).
 
