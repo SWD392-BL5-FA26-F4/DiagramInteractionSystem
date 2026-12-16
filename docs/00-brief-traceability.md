@@ -1,8 +1,8 @@
 # Brief Traceability
 
-Trang này ánh xạ từng mục của [project brief](brief/project-brief.md) sang phần tài liệu trả lời nó. Cấu trúc tài liệu theo chuẩn công nghiệp:
+This page maps each item of the [project brief](brief/project-brief.md) to the section that answers it. The documents follow industry structures:
 
-| Tài liệu | Cấu trúc | Mục brief |
+| Document | Structure | Brief items |
 |---|---|---|
 | [01 Business Requirements](01-business-requirements.md) | Business requirements document | 1, 2 |
 | [02 Software Requirements Specification](02-software-requirements.md) | ISO/IEC/IEEE 29148 SRS | 3, 4, 5, 6 |
@@ -11,32 +11,32 @@ Trang này ánh xạ từng mục của [project brief](brief/project-brief.md) 
 
 ## Item map
 
-| Mục brief | Phần | Diagram |
+| Brief item | Section | Diagrams |
 |---|---|---|
-| 1. Business requirement document | [01 · Mục tiêu](01-business-requirements.md#3-mục-tiêu-nghiệp-vụ), [Yêu cầu nghiệp vụ](01-business-requirements.md#6-yêu-cầu-nghiệp-vụ) | — |
-| 2. Business process workflow | [01 · Quy trình nghiệp vụ](01-business-requirements.md#5-quy-trình-nghiệp-vụ) | [business-process](../diagrams/requirements/business-process.png) |
-| 3. Use case diagram | [02 · 3.1](02-software-requirements.md#31-use-case-diagram-và-owner) | [use-case](../diagrams/requirements/use-case.png) |
-| 4. Use case descriptions | [02 · 3.2](02-software-requirements.md#32-đặc-tả-use-case) | — |
-| 5. Product interfaces | [02 · 3.4](02-software-requirements.md#34-giao-diện-hệ-thống) | — |
-| 6. Non-functional and quality requirements | [02 · 3.5](02-software-requirements.md#35-yêu-cầu-phi-chức-năng) | — |
-| 7.a.1 Context, external and boundary classes | [03 · 2.1](03-analysis-model.md#21-context-và-biên-hệ-thống) | [context](../diagrams/analysis/context.png), [external-boundary-classes](../diagrams/analysis/external-boundary-classes.png) |
+| 1. Business requirement document | [01 · Business objectives](01-business-requirements.md#3-business-objectives), [Business requirements](01-business-requirements.md#6-business-requirements) | — |
+| 2. Business process workflow | [01 · Business process](01-business-requirements.md#5-business-process) | [business-process](../diagrams/requirements/business-process.png) |
+| 3. Use case diagram | [02 · 3.1](02-software-requirements.md#31-use-case-diagram-and-owners) | [use-case](../diagrams/requirements/use-case.png) |
+| 4. Use case descriptions | [02 · 3.2](02-software-requirements.md#32-use-case-specifications) | — |
+| 5. Product interfaces | [02 · 3.4](02-software-requirements.md#34-external-interfaces) | — |
+| 6. Non-functional and quality requirements | [02 · 3.5](02-software-requirements.md#35-non-functional-requirements) | — |
+| 7.a.1 Context, external and boundary classes | [03 · 2.1](03-analysis-model.md#21-context-and-system-boundary) | [context](../diagrams/analysis/context.png), [external-boundary-classes](../diagrams/analysis/external-boundary-classes.png) |
 | 7.a.2 Entity classes | [03 · 2.2](03-analysis-model.md#22-entity-classes) | [entity-classes](../diagrams/analysis/entity-classes.png) |
 | 7.a.3 Control class hierarchy | [03 · 2.3](03-analysis-model.md#23-control-class-hierarchy) | [control-classes](../diagrams/analysis/control-classes.png) |
 | 7.b.1 Communication diagrams | [03 · 3](03-analysis-model.md#3-dynamic-model) | [UC-01](../diagrams/analysis/communication/UC-01-access-workspace-search.png) · [UC-02](../diagrams/analysis/communication/UC-02-create-diagram.png) · [UC-03](../diagrams/analysis/communication/UC-03-open-view-diagram.png) · [UC-04](../diagrams/analysis/communication/UC-04-follow-live-updates-presence.png) · [UC-05](../diagrams/analysis/communication/UC-05-edit-diagram-content.png) · [UC-06](../diagrams/analysis/communication/UC-06-join-collaboration-session.png) · [UC-07](../diagrams/analysis/communication/UC-07-collaborate-real-time.png) · [UC-08](../diagrams/analysis/communication/UC-08-undo-redo-edit.png) · [UC-09](../diagrams/analysis/communication/UC-09-leave-collaboration-session.png) · [UC-10](../diagrams/analysis/communication/UC-10-reconnect-resynchronize.png) · [UC-11](../diagrams/analysis/communication/UC-11-share-manage-access.png) · [UC-12](../diagrams/analysis/communication/UC-12-delete-diagram.png) · [UC-13](../diagrams/analysis/communication/UC-13-create-version-snapshot.png) · [UC-14](../diagrams/analysis/communication/UC-14-view-version-history.png) · [UC-15](../diagrams/analysis/communication/UC-15-restore-diagram-version.png) · [UC-16](../diagrams/analysis/communication/UC-16-manage-collaboration-session.png) |
 | 7.b.2 Statecharts | [03 · 4](03-analysis-model.md#4-state-dependent-control) | [DiagramSession](../diagrams/analysis/state/diagram-session.png) · [SessionParticipant](../diagrams/analysis/state/session-participant.png) · [Synchronization](../diagrams/analysis/state/synchronization.png) · [FlushScheduler](../diagrams/analysis/state/flush-scheduler.png) |
 | 7.c Activity diagrams | [03 · 5](03-analysis-model.md#5-activity-model) | [creation](../diagrams/analysis/activity/diagram-creation.png) · [joining](../diagrams/analysis/activity/joining.png) · [editing](../diagrams/analysis/activity/collaborative-editing.png) · [restoration](../diagrams/analysis/activity/version-restoration.png) |
-| 8. Integrated communication, preliminary architecture | [04 · 1](04-architecture-design.md#1-từ-communication-diagram-đến-kiến-trúc) | [integrated-communication](../diagrams/design/integrated-communication.png), [preliminary-architecture](../diagrams/design/preliminary-architecture.png) |
-| 9. Design decisions and transformations | [04 · 2](04-architecture-design.md#2-quyết-định-thiết-kế-và-chuyển-đổi) | [design-classes](../diagrams/design/design-classes.png) |
-| 10. Evaluation and improved design | [04 · 3](04-architecture-design.md#3-đánh-giá-thiết-kế-và-kiến-trúc-cải-tiến), [Concurrent tasks](04-architecture-design.md#concurrent-tasks) | [improved-architecture](../diagrams/design/improved-architecture.png), [task-architecture](../diagrams/design/task-architecture.png) |
+| 8. Integrated communication, preliminary architecture | [04 · 1](04-architecture-design.md#1-from-communication-diagrams-to-architecture) | [integrated-communication](../diagrams/design/integrated-communication.png), [preliminary-architecture](../diagrams/design/preliminary-architecture.png) |
+| 9. Design decisions and transformations | [04 · 2](04-architecture-design.md#2-design-decisions-and-transformations) | [design-classes](../diagrams/design/design-classes.png) |
+| 10. Evaluation and improved design | [04 · 3](04-architecture-design.md#3-design-evaluation-and-improved-architecture), [Concurrent tasks](04-architecture-design.md#concurrent-tasks) | [improved-architecture](../diagrams/design/improved-architecture.png), [task-architecture](../diagrams/design/task-architecture.png) |
 | 11. Architecture views (≥3) | [04 · 4](04-architecture-design.md#4-architecture-views) | [components](../diagrams/design/components.png), [packages](../diagrams/design/packages.png), [realtime sequence](../diagrams/design/design-sequence-UC-07-realtime.png), [reconnect sequence](../diagrams/design/design-sequence-UC-10-reconnect.png), [restore sequence](../diagrams/design/design-sequence-UC-15-restore.png), [final flush sequence](../diagrams/design/design-sequence-final-flush.png), [deployment](../diagrams/design/deployment.png) |
-| 12. Detailed class specifications | [04 · 5](04-architecture-design.md#5-đặc-tả-lớp-chi-tiết), [6 Database design](04-architecture-design.md#6-thiết-kế-cơ-sở-dữ-liệu) | [database-schema](../diagrams/design/database-schema.png) |
-| 13. PIM and PSM grouping | [04 · 7](04-architecture-design.md#7-phân-nhóm-pim-và-psm) | — |
+| 12. Detailed class specifications | [04 · 5](04-architecture-design.md#5-detailed-class-specifications), [6 Database design](04-architecture-design.md#6-database-design) | [database-schema](../diagrams/design/database-schema.png) |
+| 13. PIM and PSM grouping | [04 · 7](04-architecture-design.md#7-pim-and-psm-grouping) | — |
 
 ## Use case traceability
 
-Mỗi dòng nối một use case với yêu cầu nghiệp vụ, business rule, thuật toán phân tích và các biểu đồ phân tích tương ứng.
+Each row links a use case to its business requirements, business rules, analysis algorithms and analysis diagrams.
 
-| Use case | Yêu cầu và rule | Thuật toán | Analysis và diagram |
+| Use case | Requirements and rules | Algorithms | Analysis and diagrams |
 |---|---|---|---|
 | [UC-01](02-software-requirements.md#uc-01-access-workspace-and-search-diagrams)<br>Access Workspace and Search | BRQ-01<br>BR-04, 07 | F-01, F-02 | [03 · UC-01](03-analysis-model.md#uc-01-access-workspace-and-search-diagrams)<br>[Sequence](../diagrams/analysis/sequence/UC-01-access-workspace-search.png) · [Communication](../diagrams/analysis/communication/UC-01-access-workspace-search.png) |
 | [UC-02](02-software-requirements.md#uc-02-create-diagram)<br>Create Diagram | BRQ-02<br>BR-01, 02, 19 | F-01, F-02 | [03 · UC-02](03-analysis-model.md#uc-02-create-diagram)<br>[Sequence](../diagrams/analysis/sequence/UC-02-create-diagram.png) · [Communication](../diagrams/analysis/communication/UC-02-create-diagram.png) |
@@ -57,12 +57,12 @@ Mỗi dòng nối một use case với yêu cầu nghiệp vụ, business rule, 
 
 ## Use case ownership
 
-Bảng dưới là phân bổ gợi ý theo 5 thành viên (M1–M5). Thay nhãn thành viên bằng tên thật khi nhóm chốt; mỗi use case phải có đặc tả, sequence diagram và communication diagram đi cùng.
+The table below is a suggested allocation across five members (M1–M5). Replace the member labels with real names once the team confirms them; every use case must keep its specification, sequence diagram and communication diagram together.
 
-| Slot | Thành viên | Use cases |
+| Slot | Member | Use cases |
 |---|---|---|
-| M1 | Chưa phân công | UC-01, UC-02, UC-03 |
-| M2 | Chưa phân công | UC-04, UC-05, UC-06 |
-| M3 | Chưa phân công | UC-07, UC-08, UC-09 |
-| M4 | Chưa phân công | UC-10, UC-11, UC-12 |
-| M5 | Chưa phân công | UC-13, UC-14, UC-15, UC-16 |
+| M1 | Unassigned | UC-01, UC-02, UC-03 |
+| M2 | Unassigned | UC-04, UC-05, UC-06 |
+| M3 | Unassigned | UC-07, UC-08, UC-09 |
+| M4 | Unassigned | UC-10, UC-11, UC-12 |
+| M5 | Unassigned | UC-13, UC-14, UC-15, UC-16 |

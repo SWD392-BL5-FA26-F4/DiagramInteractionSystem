@@ -1,36 +1,36 @@
 # DIS Diagram Artifacts
 
-Mỗi sơ đồ có ba artifact cùng tên:
+Each diagram has three artifacts with the same stem:
 
-- `.mmd`: nguồn Mermaid, sinh từ model COMET trong `tools/comet/`.
-- `.drawio`: bản XML Draw.io chỉnh sửa được, chuyển từ Mermaid.
-- `.png`: ảnh xuất từ Mermaid, được nhúng trong `docs/` bằng caption và dòng `[Open image](...)`.
+- `.mmd`: Mermaid source generated from the COMET model in `tools/comet/`.
+- `.drawio`: editable Draw.io XML converted from Mermaid.
+- `.png`: Mermaid export embedded in `docs/` through a caption and an `[Open image](...)` line.
 
-## Cấu trúc
+## Structure
 
-| Nhóm | Số lượng | Nội dung |
+| Group | Count | Content |
 |---|---:|---|
-| `requirements/` | 2 | Use case diagram, business process BPMN |
+| `requirements/` | 2 | Use case diagram, BPMN business process |
 | `analysis/` (static) | 4 | Context, entity classes, boundary classes, control hierarchy |
-| `analysis/sequence/` | 16 | Sequence diagram cho UC-01..UC-16 |
-| `analysis/communication/` | 16 | Communication diagram cho UC-01..UC-16 |
+| `analysis/sequence/` | 16 | Sequence diagrams for UC-01..UC-16 |
+| `analysis/communication/` | 16 | Communication diagrams for UC-01..UC-16 |
 | `analysis/state/` | 4 | DiagramSession, SessionParticipant, Synchronization, FlushScheduler |
 | `analysis/activity/` | 4 | Creation, joining, collaborative editing, restoration |
 | `design/` | 13 | Architecture, components, packages, classes, design sequences, deployment, ERD |
 
-Tổng: **59 sơ đồ**.
+Total: **59 diagrams**.
 
-Các artifact cũ trước đợt tái cấu trúc COMET được giữ nguyên tại `diagrams/_legacy_pre_comet/`, không bị xóa.
+Artifacts from before the COMET restructuring are preserved in `diagrams/_legacy_pre_comet/`; nothing was deleted.
 
-## Tái sinh
+## Regeneration
 
-Yêu cầu Node.js và Python 3. Cài Mermaid CLI tạm thời trong workspace:
+Requirements: Node.js and Python 3. Install Mermaid CLI temporarily in the workspace:
 
 ```powershell
 npm install --no-audit --no-fund @mermaid-js/mermaid-cli
 ```
 
-Sinh Mermaid, chuyển Draw.io, xuất PNG và kiểm tra:
+Generate Mermaid, convert Draw.io, export PNG and validate:
 
 ```powershell
 python tools/comet/build_all_mermaid.py
@@ -40,4 +40,4 @@ python tools/comet/validate_drawio.py
 python tools/comet/check_docs.py
 ```
 
-`tools/comet/puppeteer-config.json` chứa cấu hình Chromium không sandbox dùng cho môi trường CI/Windows hiện tại.
+`tools/comet/puppeteer-config.json` contains the no-sandbox Chromium configuration used by the current Windows/CI environment.

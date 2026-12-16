@@ -2,85 +2,85 @@
 
 ## 1. Introduction
 
-### 1.1 Mục đích và phạm vi
+### 1.1 Purpose and scope
 
-Tài liệu này đặc tả yêu cầu phần mềm cho Diagram Interaction System (DIS), một ứng dụng web cho phép nhiều người dùng tạo, chỉnh sửa, chia sẻ và cộng tác trên sơ đồ theo thời gian thực. SRS chuyển các mục tiêu nghiệp vụ trong [Business Requirements](01-business-requirements.md) thành 16 use case, luật nghiệp vụ, giao diện ngoài và yêu cầu phi chức năng có thể kiểm chứng.
+This document specifies the software requirements for the Diagram Interaction System (DIS), a web application that lets multiple users create, edit, share and collaborate on diagrams in real time. The SRS transforms the business objectives in [Business Requirements](01-business-requirements.md) into 16 use cases, business rules, external interfaces and verifiable non-functional requirements.
 
-Phạm vi bao gồm năm module: Diagram Editing, Diagram Storage, Diagram Sharing & Access Control, Real-time Collaboration và Version Management. Hệ thống được thiết kế quanh sáu thực thể miền `User`, `Diagram`, `DiagramVersion`, `DiagramSession`, `SessionParticipant`, `DiagramAccess`.
+The scope covers five modules: Diagram Editing, Diagram Storage, Diagram Sharing & Access Control, Real-time Collaboration and Version Management. The system is designed around six domain entities: `User`, `Diagram`, `DiagramVersion`, `DiagramSession`, `SessionParticipant` and `DiagramAccess`.
 
-### 1.2 Định nghĩa và từ viết tắt
+### 1.2 Definitions and acronyms
 
-| Thuật ngữ | Định nghĩa |
+| Term | Definition |
 |---|---|
-| Active session | `DiagramSession` đang ở trạng thái ACTIVE; tối đa một session ACTIVE cho mỗi Diagram |
-| Awareness / ephemeral channel | Kênh presence, cursor, ghost và drag tạm thời; không DB, không `serverSeq`, không replay |
-| Boundary class | Lớp giao diện giữa actor và hệ thống, ví dụ `WorkspaceUI`, `CanvasUI` |
-| Control class | Lớp điều phối hành vi, ví dụ `SynchronizationController`, `FlushScheduler` |
-| Entity class | Lớp miền bền vững, ví dụ `Diagram`, `DiagramVersion` |
-| LiveDocument | Wrapper RAM quanh `Y.Doc`, giữ `serverSeq`, dirty flag và participant set; không phải JPA entity |
-| `serverSeq` | Số thứ tự đơn điệu theo Diagram, cấp cho mỗi Yjs transaction được chấp nhận |
-| Dirty flush | Ghi toàn bộ nội dung đã serialize từ LiveDocument xuống `Diagram.content`, debounce 250–1000 ms |
-| Temp snapshot | Ảnh chụp tạm 5 giây lưu vào `DiagramSession.tempSnapshot`; không phải `DiagramVersion` |
-| Final flush | Flush cuối sau grace 2 phút; có thể tạo tối đa một `DiagramVersion(source=FINAL_FLUSH)` |
-| Grace period | Khoảng 2 phút session không còn participant nhưng chưa bị kết thúc |
-| CRDT | Conflict-free Replicated Data Type; DIS dùng Yjs |
-| STOMP | Giao thức messaging cho presence/flush notification giữa client và Spring |
-| `@Version` | Khóa lạc quan JPA trên `Diagram.objectVersion`, khác `DiagramVersion.versionNumber` |
+| Active session | A `DiagramSession` in ACTIVE status; at most one ACTIVE session exists per Diagram |
+| Awareness / ephemeral channel | Temporary presence, cursor, ghost and drag traffic; no database, `serverSeq` or replay |
+| Boundary class | Interface class between an actor and the system, e.g. `WorkspaceUI`, `CanvasUI` |
+| Control class | Class that coordinates behavior, e.g. `SynchronizationController`, `FlushScheduler` |
+| Entity class | Durable domain class, e.g. `Diagram`, `DiagramVersion` |
+| LiveDocument | RAM wrapper around `Y.Doc`, holding `serverSeq`, dirty flag and participant set; not a JPA entity |
+| `serverSeq` | Monotonic per-Diagram sequence assigned to each accepted Yjs transaction |
+| Dirty flush | Serialized whole-content write of LiveDocument to `Diagram.content`, debounced 250–1000 ms |
+| Temp snapshot | Five-second recovery snapshot stored in `DiagramSession.tempSnapshot`; not a `DiagramVersion` |
+| Final flush | Final flush after the two-minute grace period; may create at most one `DiagramVersion(source=FINAL_FLUSH)` |
+| Grace period | Two-minute interval after the last participant leaves, before the session is closed |
+| CRDT | Conflict-free Replicated Data Type; DIS uses Yjs |
+| STOMP | Messaging protocol for presence/flush notifications between client and Spring |
+| `@Version` | JPA optimistic lock on `Diagram.objectVersion`, distinct from `DiagramVersion.versionNumber` |
 | PIM / PSM | Platform-Independent Model / Platform-Specific Model |
 
 ## 2. Overall description
 
 ### 2.1 Product perspective
 
-DIS là một hệ thống web độc lập gồm React SPA, Spring Boot API, Node.js collaboration sidecar và MySQL. Client mở Diagram qua REST, nhận cập nhật realtime qua WebSocket binary tới sidecar, và nhận presence/thông báo flush qua STOMP từ Spring. Sidecar giữ Y.Doc/LiveDocument trên RAM và gọi authz callback về Spring trước khi áp transaction.
+DIS is a standalone web system consisting of a React SPA, a Spring Boot API, a Node.js collaboration sidecar and MySQL. The client opens a Diagram through REST, receives real-time updates over a binary WebSocket to the sidecar, and receives presence/flush notifications over STOMP from Spring. The sidecar keeps the Y.Doc/LiveDocument in RAM and calls the Spring authz callback before applying a transaction.
 
-Kiến trúc v1 là modular monolith cộng sidecar, chạy một instance. Scale-out chỉ được mở khi có shared sequence, broker relay, LiveDocument ownership và membership/evict dùng chung. Op-log bền và bảng per-object không thuộc v1.2.
+The v1 architecture is a modular monolith plus sidecar running on one instance. Scale-out is gated on shared sequencing, broker relay, LiveDocument ownership and shared membership/eviction. A durable op-log and per-object table are outside v1.2.
 
 ### 2.2 User classes and permissions
 
-Thứ bậc actor: **Owner → Editor → Viewer → User**. Mũi tên generalization trỏ từ actor chuyên biệt về actor tổng quát; quyền là tích lũy.
+Actor hierarchy: **Owner → Editor → Viewer → User**. The generalization arrow points from the specialized actor to the more general actor; permissions are cumulative.
 
-| Actor | Phạm vi | Quyền bắt buộc |
+| Actor | Scope | Required authority |
 |---|---|---|
-| User | Cấp hệ thống | Đăng nhập, xem workspace, tìm Diagram được phép, tạo Diagram |
-| Viewer | Từng Diagram | Kế thừa User; mở/xem Diagram được chia sẻ, theo dõi cập nhật và presence |
-| Editor | Từng Diagram | Kế thừa Viewer; sửa nội dung, cộng tác realtime, undo/redo, join/leave session |
-| Owner | Từng Diagram | Kế thừa Editor; chia sẻ, cấp/thu hồi quyền, xóa Diagram, quản lý version và session |
+| User | System | Sign in, view workspace, search permitted Diagrams, create a Diagram |
+| Viewer | Per Diagram | Inherits User; open/view a shared Diagram, follow updates and presence |
+| Editor | Per Diagram | Inherits Viewer; edit content, collaborate in real time, undo/redo, join/leave |
+| Owner | Per Diagram | Inherits Editor; share, grant/revoke access, delete, manage versions and sessions |
 
 #### Role inheritance and actors
 
-Quyền hiệu lực của một người trên một Diagram là vai trò cao nhất trong số: Owner (`Diagram.ownerId`), quyền trong `DiagramAccess`, hoặc quyền công khai nếu chính sách cho phép. Một người có thể có vai trò khác nhau trên các Diagram khác nhau. Server phải kiểm tra quyền cho mọi thao tác ghi, kể cả khi frontend đã ẩn nút.
+A person's effective role on a Diagram is the highest of: Owner (`Diagram.ownerId`), the role in `DiagramAccess`, or public access when policy allows it. One person may hold different roles on different Diagrams. The server checks authorization for every write, even when the frontend hides the control.
 
 ### 2.3 Operating environment and constraints
 
-- Browser hiện đại hỗ trợ WebSocket, Canvas/SVG và React SPA.
-- Spring Boot trên JVM cho REST, STOMP, xác thực, phân quyền, sáu thực thể và điều phối flush/snapshot/final flush.
-- Node.js sidecar cho Yjs/Hocuspocus hoặc y-websocket; JVM không chạy Yjs.
-- MySQL cho dữ liệu bền; Flyway quản lý DDL, không dùng `ddl-auto=update` cho generated column/unique index.
-- Một `FlushScheduler` là writer duy nhất của `Diagram.content` và `DiagramSession.tempSnapshot`.
-- Broadcast xảy ra trong per-diagram lock, trước khi release; không broadcast trong DB transaction.
-- `Diagram.objectVersion` chống ghi đè; `Diagram.serverSeq` là nguồn sequence duy nhất.
+- A modern browser supporting WebSocket, Canvas/SVG and a React SPA.
+- Spring Boot on the JVM for REST, STOMP, authentication, authorization, six domain entities and flush/snapshot/final-flush coordination.
+- A Node.js sidecar for Yjs/Hocuspocus or y-websocket; Yjs does not run on the JVM.
+- MySQL for durable data; Flyway manages DDL, not `ddl-auto=update` for generated columns and unique indexes.
+- One `FlushScheduler` is the only writer of `Diagram.content` and `DiagramSession.tempSnapshot`.
+- Broadcast occurs inside the per-diagram lock before release; never inside a database transaction.
+- `Diagram.objectVersion` prevents overwrites; `Diagram.serverSeq` is the only sequence authority.
 
 ### 2.4 Assumptions and limitations
 
-- Hệ thống giả định mạng có thể đứt tạm thời; client phải buffer transaction cục bộ và handshake lại trước khi gửi op mới.
-- Yjs update là binary opaque; server không validate từng field. Editor chịu trách nhiệm gửi field-set thu nhỏ.
-- LiveDocument có thể mất tối đa cửa sổ flush khi crash trước khi flush/snapshot; tài liệu không giả định mất 0 dữ liệu.
-- Presence hiển thị lấy từ Yjs Awareness; cache RAM của Spring chỉ là nguồn sự thật cho authz.
-- Undo/redo chỉ hoàn tác thao tác của chính người dùng trên client sở hữu stack.
-- Không hỗ trợ đa instance trước khi qua scale-out gate.
+- Network connections may drop; the client buffers local transactions and completes a handshake before sending new operations.
+- Yjs updates are opaque binary; the server does not validate individual fields. The editor is responsible for minimal field-set updates.
+- A crash before flush/snapshot can lose at most the flush window. The system does not claim zero loss.
+- Presence display comes from Yjs Awareness; Spring's RAM cache is only the authorization truth.
+- Undo/redo only affects the author's own operations in the client-owned stack.
+- Multi-instance deployment is unsupported until the scale-out gate is satisfied.
 
 ## 3. Specific requirements
 
-### 3.1 Use case diagram và owner
+### 3.1 Use case diagram and owners
 
-![Bốn actor và mười sáu use case của DIS](../diagrams/requirements/use-case.png)
+![Four actors and sixteen DIS use cases](../diagrams/requirements/use-case.png)
 
-Hình 1. Actor tham gia hệ thống DIS. [Open image](../diagrams/requirements/use-case.png).
+Figure 1. Actor participation in DIS. [Open image](../diagrams/requirements/use-case.png).
 
-Mỗi use case được gắn với vai trò thấp nhất có quyền thực hiện; vai trò cao hơn kế thừa qua generalization. Cột Owner là trách nhiệm tài liệu, không phải quyền phần mềm.
+Each use case is associated with the lowest role authorized to perform it; higher roles inherit it through generalization. The Owner column is document responsibility, not software permission.
 
-| ID | Use case | Actor chính | Owner |
+| ID | Use case | Primary actor | Owner |
 |---|---|---|---|
 | UC-01 | Access Workspace and Search Diagrams | User | M1 |
 | UC-02 | Create Diagram | User | M1 |
@@ -99,9 +99,9 @@ Mỗi use case được gắn với vai trò thấp nhất có quyền thực hi
 | UC-15 | Restore Diagram Version | Owner | M5 |
 | UC-16 | Manage Collaboration Session | Owner | M5 |
 
-### 3.2 Đặc tả use case
+### 3.2 Use case specifications
 
-Actor đã đăng nhập mới thực hiện được UC; quyền được kiểm tra ở server. Từ viết tắt: `Pre` là điều kiện trước, `Post` là hậu điều kiện. Rejected command không được thay đổi dữ liệu chính thức.
+Only signed-in actors perform a UC; authorization is checked on the server. `Pre` means precondition and `Post` means postcondition. A rejected command leaves official data unchanged.
 
 #### UC-01 Access Workspace and Search Diagrams
 
@@ -110,13 +110,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M1 |
 | **Primary actor** | User |
 | **Secondary actors** | None |
-| **Description** | User mở workspace, tải danh sách Diagram được phép truy cập và tìm kiếm theo tên/mô tả. |
-| **Trigger** | User đăng nhập hoặc mở workspace. |
-| **Preconditions** | Phiên đăng nhập hợp lệ. |
-| **Postconditions** | Danh sách/kết quả chỉ chứa Diagram người dùng sở hữu hoặc được cấp quyền; không lộ Diagram riêng tư. |
-| **Normal flow** | 1. User mở workspace.<br>2. Server xác định các Diagram sở hữu và được cấp quyền.<br>3. Client hiển thị danh sách.<br>4. User nhập từ khóa.<br>5. Server lọc trong cùng tập được phép.<br>6. Client hiển thị kết quả. |
-| **Alternative flows** | Không có kết quả: hiển thị empty state và giữ từ khóa. |
-| **Exceptions** | Phiên hết hạn: chuyển về đăng nhập. Lỗi truy vấn: hiển thị lỗi, không hiển thị danh sách cũ của người khác. |
+| **Description** | The User opens the workspace, loads accessible Diagrams and searches by name or description. |
+| **Trigger** | The User signs in or opens the workspace. |
+| **Preconditions** | A valid signed-in session exists. |
+| **Postconditions** | The list/results contain only Diagrams the user owns or may access; private Diagrams are never exposed. |
+| **Normal flow** | 1. The User opens the workspace.<br>2. The server resolves owned and granted Diagrams.<br>3. The client renders the list.<br>4. The User enters a keyword.<br>5. The server filters within the same permitted set.<br>6. The client renders the results. |
+| **Alternative flows** | No matches: show an empty state and preserve the keyword. |
+| **Exceptions** | Session expired: return to sign-in. Query failure: show an error and never show another user's stale list. |
 | **Priority** | High |
 | **Business rules** | BR-04, BR-07, NFR-04. |
 
@@ -127,13 +127,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M1 |
 | **Primary actor** | User |
 | **Secondary actors** | Diagram Type Registry |
-| **Description** | User tạo Diagram mới với tên và loại sơ đồ, sau đó mở editor. |
-| **Trigger** | User chọn New Diagram. |
-| **Preconditions** | User đã đăng nhập. |
-| **Postconditions** | `Diagram` được lưu với `ownerId` là người tạo; LiveDocument rỗng được tạo; actor trở thành Owner. |
-| **Normal flow** | 1. User nhập tên, chọn loại.<br>2. `DiagramEditorController.createDiagram` được gọi.<br>3. Server xác thực phiên.<br>4. Tạo Diagram với Owner và loại sơ đồ.<br>5. Persist Diagram.<br>6. Tạo LiveDocument rỗng.<br>7. Mở editor với canvas trống. |
-| **Alternative flows** | Loại sơ đồ không hợp lệ: báo lỗi tại bước 1 và giữ dữ liệu đã nhập. |
-| **Exceptions** | Ghi DB thất bại: rollback, không mở editor và không để session mồ côi. |
+| **Description** | The User creates a Diagram with a name and diagram type, then opens the editor. |
+| **Trigger** | The User selects New Diagram. |
+| **Preconditions** | The User is signed in. |
+| **Postconditions** | A `Diagram` is stored with `ownerId` equal to the creator; an empty LiveDocument exists; the actor is Owner. |
+| **Normal flow** | 1. The User enters a name and selects a type.<br>2. `DiagramEditorController.createDiagram` is invoked.<br>3. The server validates the session.<br>4. A Diagram is created with its Owner and type.<br>5. The Diagram is persisted.<br>6. An empty LiveDocument is created.<br>7. The editor opens with a blank canvas. |
+| **Alternative flows** | Invalid diagram type: report the error at step 1 and preserve entered data. |
+| **Exceptions** | Database write failure: roll back, do not open the editor and do not leave an orphan session. |
 | **Priority** | High |
 | **Business rules** | BR-01, BR-02, BR-19. |
 
@@ -144,13 +144,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M1 |
 | **Primary actor** | Viewer |
 | **Secondary actors** | None |
-| **Description** | Viewer mở Diagram được chia sẻ và xem nội dung; Editor/Owner nhận thêm khả năng chỉnh sửa. |
-| **Trigger** | Người dùng chọn một Diagram trong workspace. |
-| **Preconditions** | Người dùng có ít nhất quyền Viewer trên Diagram, hoặc Diagram công khai theo chính sách. |
-| **Postconditions** | Nội dung được hiển thị read-only hoặc editable theo vai trò hiệu lực. |
-| **Normal flow** | 1. Client gửi yêu cầu mở.<br>2. `AccessController` xác định vai trò hiệu lực.<br>3. Nếu có quyền, tải nội dung và metadata.<br>4. Render canvas.<br>5. Viewer theo dõi cập nhật; Editor/Owner có thể sửa. |
-| **Alternative flows** | Không có quyền: hiển thị Access Denied và không tải nội dung. |
-| **Exceptions** | Diagram đã bị xóa: thông báo not found và xóa khỏi workspace. |
+| **Description** | A Viewer opens a shared Diagram and views its content; Editor/Owner also receive edit capability. |
+| **Trigger** | The person selects a Diagram in the workspace. |
+| **Preconditions** | The person has at least Viewer access, or the Diagram is public under policy. |
+| **Postconditions** | Content is rendered read-only or editable according to the effective role. |
+| **Normal flow** | 1. The client requests the Diagram.<br>2. `AccessController` resolves the effective role.<br>3. If permitted, content and metadata are loaded.<br>4. The canvas is rendered.<br>5. The Viewer follows updates; Editor/Owner may edit. |
+| **Alternative flows** | No permission: show Access Denied and do not load content. |
+| **Exceptions** | Diagram deleted: report not found and remove it from the workspace. |
 | **Priority** | High |
 | **Business rules** | BR-04, BR-05, BR-09, BR-19. |
 
@@ -161,13 +161,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M2 |
 | **Primary actor** | Viewer |
 | **Secondary actors** | Yjs Sidecar, Awareness Channel |
-| **Description** | Viewer đang mở Diagram nhận cập nhật có thứ tự và danh sách participant/cursor được phép hiển thị. |
-| **Trigger** | Viewer mở Diagram chia sẻ. |
-| **Preconditions** | Đã qua kiểm tra quyền; kết nối WebSocket khả dụng. |
-| **Postconditions** | Client ở trạng thái ready sau replay/resync; presence được hiển thị từ Awareness. |
-| **Normal flow** | 1. Client subscribe với `lastSeq`.<br>2. Sidecar nhận JOIN.<br>3. Nếu ring-buffer còn dữ liệu, REPLAY.<br>4. Nếu không, RESYNC_FULL_STATE.<br>5. Client áp trạng thái.<br>6. Awareness cập nhật participant/cursor.<br>7. Presence render. |
-| **Alternative flows** | Không có participant khác: danh sách rỗng nhưng vẫn hiển thị Diagram. |
-| **Exceptions** | Mất kết nối: chuyển sang UC-10; không áp update mới khi chưa handshake xong. |
+| **Description** | A Viewer with the Diagram open receives ordered updates and the permitted participant/cursor view. |
+| **Trigger** | The Viewer opens a shared Diagram. |
+| **Preconditions** | Access has been checked; a WebSocket connection is available. |
+| **Postconditions** | The client is ready after replay/resync; presence comes from Awareness. |
+| **Normal flow** | 1. The client subscribes with `lastSeq`.<br>2. The sidecar receives JOIN.<br>3. If the ring buffer covers the sequence, REPLAY is sent.<br>4. Otherwise RESYNC_FULL_STATE is sent.<br>5. The client applies the state.<br>6. Awareness updates participants/cursors.<br>7. Presence is rendered. |
+| **Alternative flows** | No other participants: show an empty participant list while retaining the Diagram. |
+| **Exceptions** | Connection lost: go to UC-10; never apply new updates before the handshake completes. |
 | **Priority** | High |
 | **Business rules** | BR-16, BR-29, BR-30, BR-34. |
 
@@ -178,13 +178,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M2 |
 | **Primary actor** | Editor |
 | **Secondary actors** | None |
-| **Description** | Editor thay đổi object trên canvas; thay đổi được gửi dưới dạng Yjs transaction field-set. |
-| **Trigger** | Editor thao tác add, move, resize, text, style hoặc connect. |
-| **Preconditions** | Vai trò hiệu lực là Editor hoặc Owner. |
-| **Postconditions** | Transaction hợp lệ được ghi nhận; không có đường client ghi trực tiếp `Diagram.content` khi session ACTIVE. |
-| **Normal flow** | 1. Editor sửa object.<br>2. Client tạo field-set.<br>3. Server xác thực quyền sửa.<br>4. Validate object/field.<br>5. Gửi Yjs transaction.<br>6. Nhận ack và cập nhật canvas. |
-| **Alternative flows** | Editor chỉ chỉnh style: transaction chỉ chứa field style, không gửi lại toàn object. |
-| **Exceptions** | Không có quyền hoặc object không tồn tại: reject, không áp, không cấp seq. |
+| **Description** | The Editor changes canvas objects; changes are sent as field-set Yjs transactions. |
+| **Trigger** | The Editor adds, moves, resizes, edits text/style or connects objects. |
+| **Preconditions** | The effective role is Editor or Owner. |
+| **Postconditions** | A valid transaction is accepted; no client path writes `Diagram.content` directly while a session is ACTIVE. |
+| **Normal flow** | 1. The Editor modifies an object.<br>2. The client builds a field-set.<br>3. The server verifies edit permission.<br>4. The object/fields are validated.<br>5. A Yjs transaction is sent.<br>6. The client receives an acknowledgment and updates the canvas. |
+| **Alternative flows** | Style-only edit: the transaction carries only style fields, not the whole object. |
+| **Exceptions** | No permission or missing object: reject without applying, assigning a sequence or broadcasting. |
 | **Priority** | High |
 | **Business rules** | BR-08, BR-19, BR-25, BR-26. |
 #### UC-06 Join Collaboration Session
@@ -194,13 +194,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M2 |
 | **Primary actor** | Editor |
 | **Secondary actors** | Collaboration Sidecar |
-| **Description** | Editor tham gia phiên cộng tác của Diagram, tái sử dụng ACTIVE session nếu có hoặc tạo session mới. |
-| **Trigger** | Editor chọn Join Collaboration. |
-| **Preconditions** | Diagram đã mở; vai trò hiệu lực ít nhất là Editor. |
-| **Postconditions** | `SessionParticipant` được ghi nhận với `joinedAt`, role snapshot và trạng thái kết nối; client hoàn tất handshake. |
-| **Normal flow** | 1. Client gửi join.<br>2. Server kiểm tra membership trong RAM cache.<br>3. Lấy hoặc tạo DiagramSession ACTIVE.<br>4. Tạo SessionParticipant.<br>5. Attach participant vào synchronization.<br>6. JOIN `lastSeq`.<br>7. Replay/resync.<br>8. Hiển thị participant list. |
-| **Alternative flows** | ACTIVE session đang trong grace: dùng lại session và hủy việc đóng. Không có session: tạo mới trạng thái ACTIVE. |
-| **Exceptions** | Không có quyền: Access Denied. Race tạo hai ACTIVE: unique index từ chối, đọc lại session hiện có. Sidecar lỗi: báo lỗi và cho retry. |
+| **Description** | The Editor joins the Diagram's collaboration session, reusing an ACTIVE session when possible or creating one. |
+| **Trigger** | The Editor selects Join Collaboration. |
+| **Preconditions** | The Diagram is open and the effective role is at least Editor. |
+| **Postconditions** | A `SessionParticipant` exists with `joinedAt`, role snapshot and connection status; the client completes the handshake. |
+| **Normal flow** | 1. The client sends join.<br>2. The server checks membership in the RAM cache.<br>3. It gets or creates an ACTIVE DiagramSession.<br>4. It creates SessionParticipant.<br>5. The participant attaches to synchronization.<br>6. JOIN `lastSeq`.<br>7. Replay or resync.<br>8. The participant list is shown. |
+| **Alternative flows** | ACTIVE session in grace: reuse it and cancel closure. No session: create a new ACTIVE session. |
+| **Exceptions** | No permission: Access Denied. Create race: the unique index rejects the second ACTIVE row and the existing session is read back. Sidecar failure: report and allow retry. |
 | **Priority** | High |
 | **Business rules** | BR-12, BR-13, BR-14, BR-19, BR-33. |
 
@@ -211,13 +211,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M3 |
 | **Primary actor** | Editor |
 | **Secondary actors** | Yjs Sidecar, Viewer clients |
-| **Description** | Editor gửi transaction; sidecar serialize theo Diagram, áp vào Y.Doc, cấp `serverSeq`, broadcast và đánh dấu dirty để flush bất đồng bộ. |
-| **Trigger** | Editor thực hiện một thay đổi trên canvas trong session ACTIVE. |
-| **Preconditions** | Đã join và handshake xong; LiveDocument tồn tại. |
-| **Postconditions** | Transaction được chấp nhận có đúng một `serverSeq`, được broadcast cho participant; transaction bị từ chối không có seq và không broadcast. |
-| **Normal flow** | 1. Client gửi Yjs update binary.<br>2. Sidecar gọi authz callback.<br>3. Kiểm tra quyền sửa.<br>4. Acquire per-diagram lock.<br>5. Áp update vào Y.Doc.<br>6. Cấp `serverSeq`.<br>7. Append ring-buffer.<br>8. Broadcast `serverSeq, clientId, update`.<br>9. Release lock.<br>10. Mark dirty; FlushScheduler debounce ghi DB.<br>11. Client nhận cập nhật và render. |
-| **Alternative flows** | Cùng object khác field: Yjs giữ cả hai. Cùng field: Yjs quyết định giá trị thắng; `serverSeq` chỉ quyết thứ tự. Client nhận seq lớn hơn `lastApplied+1`: buffer và REQUEST_REPLAY. |
-| **Exceptions** | Không có quyền: reject, không cấp seq. Optimistic-lock khi flush: retry giới hạn; hết retry giữ dirty, không rollback op đã broadcast. Sidecar mất kết nối: client buffer op cục bộ. |
+| **Description** | The Editor sends a transaction; the sidecar serializes it per Diagram, applies it to the Y.Doc, assigns `serverSeq`, broadcasts it and marks the diagram dirty for asynchronous flush. |
+| **Trigger** | The Editor changes the canvas in an ACTIVE session. |
+| **Preconditions** | The participant has joined and completed the handshake; a LiveDocument exists. |
+| **Postconditions** | An accepted transaction has exactly one `serverSeq` and is broadcast to participants; a rejected transaction has no sequence and is not broadcast. |
+| **Normal flow** | 1. The client sends a binary Yjs update.<br>2. The sidecar calls the authz callback.<br>3. Edit permission is checked.<br>4. The per-diagram lock is acquired.<br>5. The update is applied to the Y.Doc.<br>6. `serverSeq` is assigned.<br>7. The update is appended to the ring buffer.<br>8. `serverSeq, clientId, update` is broadcast.<br>9. The lock is released.<br>10. The Diagram is marked dirty; FlushScheduler debounces the DB write.<br>11. The client receives the update and renders it. |
+| **Alternative flows** | Same object, different fields: Yjs keeps both. Same field: Yjs chooses the value while `serverSeq` only defines ordering. A received sequence above `lastApplied+1` is buffered and triggers REQUEST_REPLAY. |
+| **Exceptions** | No permission: reject with no sequence. Optimistic-lock during flush: bounded retry; on exhaustion keep dirty and never roll back an already broadcast op. Sidecar disconnect: the client buffers local operations. |
 | **Priority** | High |
 | **Business rules** | BR-16, BR-21, BR-22, BR-26, BR-28, BR-29. |
 
@@ -228,13 +228,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M3 |
 | **Primary actor** | Editor |
 | **Secondary actors** | None |
-| **Description** | Editor hoàn tác hoặc làm lại thao tác của chính mình bằng inverse transaction gửi như một op mới. |
-| **Trigger** | Editor chọn Undo/Redo. |
-| **Preconditions** | Undo/redo stack của client có thao tác tương ứng. |
-| **Postconditions** | Inverse transaction được xử lý như op bền vững với `serverSeq` mới. |
-| **Normal flow** | 1. Chọn inverse transaction gần nhất.<br>2. Gửi Yjs transaction.<br>3. Authz, cấp seq, broadcast.<br>4. Áp inverse và render trạng thái trước. |
-| **Alternative flows** | Stack rỗng: nút bị disabled. Redo sau khi có op mới: stack redo bị xóa theo chính sách client. |
-| **Exceptions** | Không bao giờ hoàn tác op của người khác; nếu object đã bị xóa từ xa, inverse được tạo theo object hiện tại hoặc bị hủy an toàn. |
+| **Description** | The Editor undoes or redoes their own operation by sending an inverse transaction as a new operation. |
+| **Trigger** | The Editor selects Undo/Redo. |
+| **Preconditions** | The client's undo/redo stack contains the corresponding operation. |
+| **Postconditions** | The inverse transaction follows the durable operation path and receives a new `serverSeq`. |
+| **Normal flow** | 1. Select the latest inverse transaction.<br>2. Send the Yjs transaction.<br>3. Authorize, assign sequence and broadcast.<br>4. Apply the inverse and render the previous state. |
+| **Alternative flows** | Empty stack: disable the control. A new operation after undo: redo entries are discarded according to client policy. |
+| **Exceptions** | Never undo another person's operation; if the object was deleted remotely, build a safe inverse against current state or cancel. |
 | **Priority** | Medium |
 | **Business rules** | BR-27, BR-28. |
 
@@ -245,13 +245,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M3 |
 | **Primary actor** | Editor |
 | **Secondary actors** | SessionGraceSweeper |
-| **Description** | Participant rời phiên; hệ thống ghi `leftAt`, detach awareness và bắt đầu grace nếu không còn ai. |
-| **Trigger** | Editor chọn Leave hoặc đóng editor. |
-| **Preconditions** | Participant đang thuộc một session. |
-| **Postconditions** | Participant có `leftAt`; DiagramAccess không bị thu hồi. Nếu còn người, session vẫn ACTIVE. Nếu không, session chờ grace rồi final flush/ENDED. |
-| **Normal flow** | 1. Gửi leave.<br>2. Ghi leftAt.<br>3. Detach awareness.<br>4. Nếu còn participant: giữ ACTIVE.<br>5. Nếu participant cuối: cập nhật lastActiveAt và schedule grace 120 giây.<br>6. Hết grace: final flush.<br>7. Tạo tối đa một FINAL_FLUSH nếu đổi.<br>8. Xóa tempSnapshot, ENDED.<br>9. Evict LiveDocument sạch. |
-| **Alternative flows** | Rejoin trong grace: hủy đóng, dùng lại session, không tạo version. Owner force end: final flush ngay. |
-| **Exceptions** | Final flush lỗi: retry, giữ session ACTIVE và không evict LiveDocument dirty. |
+| **Description** | A participant leaves; the system records `leftAt`, detaches awareness and starts grace when nobody remains. |
+| **Trigger** | The Editor selects Leave or closes the editor. |
+| **Preconditions** | The participant belongs to a session. |
+| **Postconditions** | The participant has `leftAt`; DiagramAccess is not revoked. With other participants, the session remains ACTIVE. Otherwise it waits through grace, final flush and ENDED. |
+| **Normal flow** | 1. Send leave.<br>2. Record `leftAt`.<br>3. Detach awareness.<br>4. If others remain, keep ACTIVE.<br>5. If last, update `lastActiveAt` and schedule 120-second grace.<br>6. Grace expires: final flush.<br>7. Create at most one FINAL_FLUSH if changed.<br>8. Clear tempSnapshot and set ENDED.<br>9. Evict the clean LiveDocument. |
+| **Alternative flows** | Rejoin during grace: cancel closure and reuse the session without a version. Owner force end: final flush immediately. |
+| **Exceptions** | Final flush failure: retry, keep ACTIVE and never evict a dirty LiveDocument. |
 | **Priority** | High |
 | **Business rules** | BR-14, BR-15, BR-20, BR-32. |
 
@@ -262,13 +262,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M4 |
 | **Primary actor** | Editor |
 | **Secondary actors** | Yjs Sidecar |
-| **Description** | Client mất kết nối handshake lại với `lastSeq`, nhận replay hoặc full state rồi mới gửi transaction đã xếp hàng. |
-| **Trigger** | WebSocket đóng hoặc timeout. |
-| **Preconditions** | Đã từng tham gia session; có `lastSeq` cục bộ. |
-| **Postconditions** | Ordered buffer được reset đúng mốc; op xếp hàng được gửi sau handshake; không bỏ qua gap. |
-| **Normal flow** | 1. Phát hiện mất kết nối.<br>2. Backoff lũy thừa.<br>3. Gửi JOIN `clientId,lastSeq`.<br>4. Nếu ring-buffer còn: REPLAY.<br>5. Nếu không: RESYNC_FULL_STATE.<br>6. Áp trạng thái.<br>7. Gửi transaction xếp hàng.<br>8. Báo connected. |
-| **Alternative flows** | Gap giữa phiên: client gửi REQUEST_REPLAY với `lastSeq`. |
-| **Exceptions** | Kết nối lặp lại thất bại: tiếp tục backoff, hiển thị banner, không chuyển sang tải lại trang thủ công. |
+| **Description** | A disconnected client handshakes with `lastSeq`, receives replay or full state, and only then sends queued transactions. |
+| **Trigger** | WebSocket close or timeout. |
+| **Preconditions** | The client previously joined a session and has a local `lastSeq`. |
+| **Postconditions** | The ordered buffer is reset to the correct point; queued operations are sent after handshake; no gap is skipped. |
+| **Normal flow** | 1. Detect disconnect.<br>2. Apply exponential backoff.<br>3. Send JOIN `clientId,lastSeq`.<br>4. If the ring buffer covers the sequence: REPLAY.<br>5. Otherwise: RESYNC_FULL_STATE.<br>6. Apply the state.<br>7. Send queued transactions.<br>8. Report connected. |
+| **Alternative flows** | Mid-session gap: send REQUEST_REPLAY with `lastSeq`. |
+| **Exceptions** | Repeated connection failures: keep backing off and showing the banner; do not require a manual page reload. |
 | **Priority** | High |
 | **Business rules** | BR-29, BR-30, NFR-06. |
 
@@ -279,13 +279,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M4 |
 | **Primary actor** | Owner |
 | **Secondary actors** | None |
-| **Description** | Owner mời người dùng, cấp/đổi/thu hồi quyền trên Diagram. |
-| **Trigger** | Owner mở Share. |
-| **Preconditions** | Actor là Owner của Diagram. |
-| **Postconditions** | `DiagramAccess` được tạo/cập nhật/xóa; membership cache được làm mới hoặc evict. |
-| **Normal flow** | 1. Owner nhập người dùng và quyền.<br>2. Server kiểm tra Owner.<br>3. Tạo/cập nhật grant.<br>4. Ghi DB.<br>5. Refresh membership cache.<br>6. Trả danh sách quyền mới. |
-| **Alternative flows** | Đổi quyền Editor xuống Viewer hoặc thu hồi: evict membership, chặn ephemeral theo mốc evict. |
-| **Exceptions** | User không tồn tại hoặc permission không hợp lệ: reject. Tự thu hồi quyền Owner qua DiagramAccess: không cho phép. |
+| **Description** | The Owner invites users and grants, changes or revokes Diagram access. |
+| **Trigger** | The Owner opens Share. |
+| **Preconditions** | The actor is the Diagram Owner. |
+| **Postconditions** | `DiagramAccess` is created, updated or removed; the membership cache is refreshed or evicted. |
+| **Normal flow** | 1. The Owner enters a user and permission.<br>2. The server verifies ownership.<br>3. The grant is created/updated.<br>4. It is persisted.<br>5. Membership cache is refreshed.<br>6. The updated access list is returned. |
+| **Alternative flows** | Downgrade from Editor to Viewer or revoke: evict membership and block ephemeral traffic at the eviction generation. |
+| **Exceptions** | Unknown user or invalid permission: reject. Revoking Owner through DiagramAccess: not allowed. |
 | **Priority** | High |
 | **Business rules** | BR-03, BR-04, BR-05, BR-19. |
 #### UC-12 Delete Diagram
@@ -295,13 +295,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M4 |
 | **Primary actor** | Owner |
 | **Secondary actors** | None |
-| **Description** | Owner xóa Diagram cùng dữ liệu phụ thuộc sau khi kết thúc session và evict LiveDocument an toàn. |
-| **Trigger** | Owner chọn Delete trên Diagram. |
-| **Preconditions** | Actor là Owner; Diagram tồn tại. |
-| **Postconditions** | Diagram và dữ liệu liên quan bị xóa; không còn session/LiveDocument hoạt động. |
-| **Normal flow** | 1. Owner xác nhận xóa.<br>2. Server kiểm tra Owner.<br>3. Force end session đang hoạt động.<br>4. Final flush nếu cần.<br>5. Evict LiveDocument.<br>6. Xóa access, version, participant, session, Diagram.<br>7. Cập nhật workspace. |
-| **Alternative flows** | Không có session: bỏ qua bước kết thúc. |
-| **Exceptions** | Final flush thất bại: không xóa dữ liệu, trả lỗi và cho retry. Xóa một phần phải rollback transaction. |
+| **Description** | The Owner deletes a Diagram and dependent data after safely ending the session and evicting the LiveDocument. |
+| **Trigger** | The Owner selects Delete on a Diagram. |
+| **Preconditions** | The actor is Owner and the Diagram exists. |
+| **Postconditions** | The Diagram and related data are deleted; no active session or LiveDocument remains. |
+| **Normal flow** | 1. Owner confirms deletion.<br>2. Server verifies ownership.<br>3. Force-end any active session.<br>4. Final flush if needed.<br>5. Evict LiveDocument.<br>6. Delete access, versions, participants, sessions and Diagram.<br>7. Refresh workspace. |
+| **Alternative flows** | No session: skip the close step. |
+| **Exceptions** | Final flush fails: delete nothing, return an error and allow retry. Partial deletion must roll back. |
 | **Priority** | High |
 | **Business rules** | BR-01, BR-19. |
 
@@ -312,13 +312,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M5 |
 | **Primary actor** | Owner |
 | **Secondary actors** | None |
-| **Description** | Owner tạo một `DiagramVersion` bất biến từ trạng thái hiện tại của Diagram. |
-| **Trigger** | Owner chọn Create Snapshot. |
-| **Preconditions** | Actor là Owner; Diagram tồn tại và nội dung hiện tại đọc được. |
-| **Postconditions** | Version mới `source=MANUAL` được lưu; `currentVersionId` trỏ tới version mới; version cũ không đổi. |
-| **Normal flow** | 1. Nhập mô tả.<br>2. Server kiểm tra Owner.<br>3. Serialize LiveDocument hoặc đọc DB nếu không có session.<br>4. Lấy `serverSeq` hiện tại.<br>5. Tạo version MANUAL.<br>6. Insert DB.<br>7. Cập nhật Diagram.currentVersionId. |
-| **Alternative flows** | Không có LiveDocument: dùng `Diagram.content` và `serverSeq` đã flush. |
-| **Exceptions** | Lock/version conflict: retry giới hạn; không tạo hai version cho cùng một yêu cầu. |
+| **Description** | The Owner creates an immutable `DiagramVersion` from the current Diagram state. |
+| **Trigger** | The Owner selects Create Snapshot. |
+| **Preconditions** | The actor is Owner; the Diagram exists and its current content can be read. |
+| **Postconditions** | A new `source=MANUAL` version is stored; `currentVersionId` points to it; old versions are unchanged. |
+| **Normal flow** | 1. Enter a description.<br>2. Server verifies ownership.<br>3. Serialize LiveDocument, or read DB when no session exists.<br>4. Capture current `serverSeq`.<br>5. Create a MANUAL version.<br>6. Insert it.<br>7. Update `Diagram.currentVersionId`. |
+| **Alternative flows** | No LiveDocument: use the flushed `Diagram.content` and `serverSeq`. |
+| **Exceptions** | Lock/version conflict: bounded retry; never create two versions for one request. |
 | **Priority** | High |
 | **Business rules** | BR-10, BR-17. |
 
@@ -329,13 +329,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M5 |
 | **Primary actor** | Owner |
 | **Secondary actors** | None |
-| **Description** | Owner xem danh sách và chi tiết metadata các version của Diagram. |
-| **Trigger** | Owner mở History. |
-| **Preconditions** | Actor là Owner. |
-| **Postconditions** | Chỉ thao tác đọc; không thay đổi dữ liệu. |
-| **Normal flow** | 1. Mở history.<br>2. Server kiểm tra Owner.<br>3. Truy vấn version theo thứ tự.<br>4. Hiển thị danh sách.<br>5. Chọn một version để xem metadata/chi tiết. |
-| **Alternative flows** | Chưa có version: hiển thị thông báo lịch sử trống. |
-| **Exceptions** | Version đã bị xóa hoặc không thuộc Diagram: not found. |
+| **Description** | The Owner views the version list and metadata/details for a Diagram. |
+| **Trigger** | The Owner opens History. |
+| **Preconditions** | The actor is Owner. |
+| **Postconditions** | Read-only operation; no data changes. |
+| **Normal flow** | 1. Open history.<br>2. Server verifies ownership.<br>3. Query versions in order.<br>4. Render the list.<br>5. Select a version to inspect metadata/details. |
+| **Alternative flows** | No versions: show an empty-history message. |
+| **Exceptions** | Missing version or a version belonging to another Diagram: not found. |
 | **Priority** | Medium |
 | **Business rules** | BR-10, BR-19. |
 
@@ -346,13 +346,13 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M5 |
 | **Primary actor** | Owner |
 | **Secondary actors** | Active participants |
-| **Description** | Owner khôi phục nội dung từ một version cũ; hệ thống tạo version RESTORE mới và đồng bộ trạng thái cho participant. |
-| **Trigger** | Owner chọn Restore trên một version. |
-| **Preconditions** | Actor là Owner; version thuộc đúng Diagram. |
-| **Postconditions** | Diagram.content phản ánh snapshot được chọn; một version RESTORE mới được tạo; currentVersionId trỏ version mới; version cũ vẫn còn. |
-| **Normal flow** | 1. Chọn version.<br>2. Server kiểm tra Owner.<br>3. Đọc snapshot.<br>4. Acquire diagram lock.<br>5. Tạo version RESTORE và cập nhật Diagram content/currentVersionId với `@Version` trong DB transaction.<br>6. DB commit thành công.<br>7. Thay authoritative LiveDocument state.<br>8. Cấp `serverSeq` restore.<br>9. Broadcast cho participant.<br>10. Release lock. |
-| **Alternative flows** | Diagram không có participant: bỏ qua broadcast nhưng vẫn tạo RESTORE version. |
-| **Exceptions** | Snapshot thiếu/hỏng, lock timeout hoặc optimistic conflict: hủy restore, không để trạng thái nửa vời. |
+| **Description** | The Owner restores content from an older version; the system creates a new RESTORE version and synchronizes active participants. |
+| **Trigger** | The Owner selects Restore on a version. |
+| **Preconditions** | The actor is Owner and the version belongs to the Diagram. |
+| **Postconditions** | `Diagram.content` reflects the selected snapshot; a new RESTORE version exists; `currentVersionId` points to it; old versions remain. |
+| **Normal flow** | 1. Select a version.<br>2. Server verifies ownership.<br>3. Load the snapshot.<br>4. Acquire the diagram lock.<br>5. Create a RESTORE version and update Diagram content/currentVersionId with `@Version` in one DB transaction.<br>6. The DB transaction commits.<br>7. Replace the authoritative LiveDocument state.<br>8. Assign the restore `serverSeq`.<br>9. Broadcast to participants.<br>10. Release the lock. |
+| **Alternative flows** | No participants: skip broadcast but still create the RESTORE version. |
+| **Exceptions** | Missing/corrupt snapshot, lock timeout or optimistic conflict: abort without a partial state. |
 | **Priority** | High |
 | **Business rules** | BR-11, BR-18, BR-24. |
 
@@ -363,126 +363,126 @@ Actor đã đăng nhập mới thực hiện được UC; quyền được kiể
 | **Owner** | M5 |
 | **Primary actor** | Owner |
 | **Secondary actors** | Active participants |
-| **Description** | Owner xem participant của session ACTIVE và có thể buộc kết thúc session. |
-| **Trigger** | Owner mở Session Administration. |
-| **Preconditions** | Actor là Owner; Diagram có session ACTIVE hoặc lịch sử session. |
-| **Postconditions** | Thông tin session được hiển thị; force end chạy final flush, ENDED và evict an toàn. |
-| **Normal flow** | 1. Xem session.<br>2. Server trả participant/status.<br>3. Owner chọn Force End.<br>4. Kiểm tra Owner.<br>5. Final flush.<br>6. Tạo FINAL_FLUSH nếu đổi.<br>7. ENDED, `endedAt`.<br>8. Disconnect participant.<br>9. Evict LiveDocument. |
-| **Alternative flows** | Chỉ xem: không có thay đổi trạng thái. |
-| **Exceptions** | Final flush lỗi: session vẫn ACTIVE, không evict, cho retry. Sweeper chạy lại không được tạo version trùng. |
+| **Description** | The Owner inspects participants of the ACTIVE session and may forcibly end it. |
+| **Trigger** | The Owner opens Session Administration. |
+| **Preconditions** | The actor is Owner; the Diagram has an ACTIVE or historical session. |
+| **Postconditions** | Session information is displayed; force end performs final flush, ENDED and safe eviction. |
+| **Normal flow** | 1. View the session.<br>2. Server returns participants/status.<br>3. Owner selects Force End.<br>4. Server verifies ownership.<br>5. Final flush.<br>6. Create FINAL_FLUSH if changed.<br>7. Set ENDED and `endedAt`.<br>8. Disconnect participants.<br>9. Evict LiveDocument. |
+| **Alternative flows** | Inspect only: no state change. |
+| **Exceptions** | Final flush failure: keep ACTIVE, do not evict, allow retry. A repeated sweep must not create a duplicate version. |
 | **Priority** | Medium |
 | **Business rules** | BR-12, BR-14, BR-19, BR-32. |
 ### 3.3 Business rules
 
-| ID | Luật |
+| ID | Rule |
 |---|---|
-| BR-01 | Mỗi Diagram có đúng một Owner. |
-| BR-02 | Một User có thể sở hữu nhiều Diagram. |
-| BR-03 | Một Diagram có thể được chia sẻ cho nhiều User. |
-| BR-04 | Chỉ người được cấp quyền mới truy cập Diagram riêng tư. |
-| BR-05 | Thứ bậc vai trò là Owner → Editor → Viewer → User. |
-| BR-06 | Vai trò cao kế thừa toàn bộ use case và quyền của vai trò ngay dưới. |
-| BR-07 | User là vai trò nền cấp hệ thống; Viewer, Editor, Owner gắn theo từng Diagram. |
-| BR-08 | Chỉ Owner và Editor được sửa nội dung Diagram. |
-| BR-09 | Viewer chỉ đọc. |
-| BR-10 | Một Diagram có thể có nhiều version lịch sử. |
-| BR-11 | Không được ghi đè version lịch sử khi restore. |
-| BR-12 | Mỗi collaboration session thuộc đúng một Diagram. |
-| BR-13 | Mỗi SessionParticipant thuộc đúng một User và một DiagramSession. |
-| BR-14 | Phải ghi nhận thời điểm participant join và leave. |
-| BR-15 | Rời session không tự động thu hồi DiagramAccess. |
-| BR-16 | Thay đổi của participant phải được đồng bộ cho connected user được phép. |
-| BR-17 | Auto Save và Version Snapshot là hai cơ chế tách biệt. |
-| BR-18 | Restore tạo một version lịch sử mới. |
-| BR-19 | Quyền phải được kiểm tra ở server, không chỉ frontend. |
-| BR-20 | LiveDocument nằm trên RAM server; DB chỉ nhận dữ liệu qua FlushScheduler với ba tầng: dirty flush 250–1000 ms, temp snapshot 5 giây, final flush sau grace 2 phút. |
-| BR-21 | Mọi transaction ghi vào một Diagram được serialize theo `diagramId`; trong lock đi theo authz → áp Y.Doc → gán `serverSeq` → ring-buffer → broadcast trước khi release. |
-| BR-22 | Server chỉ broadcast transaction đã chấp nhận và có `serverSeq`; transaction bị từ chối/rollback không có seq, không broadcast. DB `afterCommit` chỉ dùng cho thông báo flush. |
-| BR-23 | Mọi ghi DB vào Diagram kiểm tra `@Version objectVersion` với retry giới hạn; hết retry giữ dirty trên RAM, không ghi đè dữ liệu cũ, không rollback op đã broadcast. |
-| BR-24 | Cấm whole-document autosave không kiểm tra version trong luồng realtime; ghi `Diagram.content` khi ACTIVE chỉ qua FlushScheduler/restore. Checkpoint khác phải có `expectedVersion` và `expectedServerSeq`, lệch thì trả 409. |
-| BR-25 | Editor gửi field-set thu nhỏ: MOVE chỉ set `x`,`y`; text/style/size set đúng field; CREATE mới được set whole object. Server không validate field trên binary Yjs update. |
-| BR-26 | Phía nhận merge theo field qua Yjs; remote op chạm object đang kéo thì rebase delta; object bị xóa từ xa thì hủy kéo, không commit, không hồi sinh; objectId không tái sử dụng trong phiên. |
-| BR-27 | Undo/redo là inverse transaction theo object/field, thuộc client của tác giả, gửi như transaction mới có `serverSeq`; chỉ undo op của mình; stack xóa khi leave. |
-| BR-28 | `serverSeq` đơn điệu theo Diagram, một seq cho một transaction được chấp nhận, persist tại `Diagram.serverSeq`, xuyên phiên; scale-out phải dùng shared/leased sequencing. |
-| BR-29 | Client áp transaction theo ordered buffer, dedupe theo seq/transactionId; gap phải REQUEST_REPLAY, không áp op đến muộn. |
-| BR-30 | Reconnect dùng `JOIN {lastSeq}` → REPLAY nếu còn ring-buffer, ngược lại RESYNC_FULL_STATE; không gửi transaction mới trước khi handshake xong; op lúc mất kết nối xếp hàng cục bộ. |
-| BR-31 | Cursor/drag là ephemeral trên Awareness: không DB, seq, replay hay flush; drop/coalesce latest-wins; chỉ transaction thả chuột mới bền vững. |
-| BR-32 | Dirty flush/temp snapshot không tạo hay chạm DiagramVersion; final flush tạo tối đa một FINAL_FLUSH nếu nội dung đổi, bỏ qua nếu không đổi. |
-| BR-33 | Membership được kiểm tra một lần lúc subscribe vào RAM cache authz, evict khi hạ quyền/thu hồi/leave/close; handler cursor/ephemeral không query DB. SessionParticipant chỉ audit join/leave. |
-| BR-34 | Presence online-list lấy từ Yjs Awareness; cache RAM của Spring chỉ là authz truth. Payload presence chỉ đổi khi join/leave/đổi vai trò. |
-| BR-35 | Trong lúc kéo, client stream drag ephemeral 30–60 lần/giây, coalesce theo rAF; remote hiện ghost; thả chuột gửi đúng một transaction set `{x,y}`. |
-| BR-36 | Remote cursor/ghost nằm ngoài React state và ngoài SVG: store ngoài React + overlay DOM transform qua rAF; cấm setState/rerender toàn canvas vì cursor move. |
-| BR-37 | Temp snapshot phải lưu DB qua FlushScheduler; RAM-only snapshot không được mô tả là phục hồi crash. |
+| BR-01 | Every Diagram has exactly one Owner. |
+| BR-02 | One User may own multiple Diagrams. |
+| BR-03 | One Diagram may be shared with multiple Users. |
+| BR-04 | Only authorized users may access a private Diagram. |
+| BR-05 | The role hierarchy is Owner → Editor → Viewer → User. |
+| BR-06 | A higher role inherits every use case and permission of the role immediately below it. |
+| BR-07 | User is the system-level base role; Viewer, Editor and Owner are contextual roles assigned per Diagram. |
+| BR-08 | Only Owner and Editor may modify Diagram content. |
+| BR-09 | Viewer is read-only. |
+| BR-10 | One Diagram may have multiple historical versions. |
+| BR-11 | Historical versions are never overwritten by restore. |
+| BR-12 | Every collaboration session belongs to exactly one Diagram. |
+| BR-13 | Every SessionParticipant belongs to exactly one User and one DiagramSession. |
+| BR-14 | Participant join and leave times must be recorded. |
+| BR-15 | Leaving a session does not automatically revoke DiagramAccess. |
+| BR-16 | Changes made by participants must be synchronized to authorized connected users. |
+| BR-17 | Auto Save and Version Snapshot are separate mechanisms. |
+| BR-18 | A restore operation creates a new historical version. |
+| BR-19 | Authorization is checked on the server, not only in the frontend. |
+| BR-20 | LiveDocument resides in server RAM; only FlushScheduler writes to the database through three tiers: dirty flush 250–1000 ms, temp snapshot 5 s and final flush after a two-minute grace period. |
+| BR-21 | Every transaction writing a Diagram is serialized by `diagramId`; inside the lock it follows authz → apply Y.Doc → assign `serverSeq` → ring buffer → broadcast before release. |
+| BR-22 | The server broadcasts only accepted transactions with a `serverSeq`; rejected/rolled-back transactions get no sequence and no broadcast. DB `afterCommit` is only for flush notifications. |
+| BR-23 | Every Diagram DB write checks `@Version objectVersion` with bounded retry; exhaustion keeps the RAM state dirty, never overwrites newer data and never rolls back a broadcast op. |
+| BR-24 | Whole-document autosave without a version check is forbidden in the realtime path; while ACTIVE, `Diagram.content` is written only through FlushScheduler/restore. Other checkpoints require `expectedVersion` and `expectedServerSeq`, returning 409 on mismatch. |
+| BR-25 | The editor sends minimal field sets: MOVE sets only `x`,`y`; text/style/size set only changed fields; CREATE may set the whole object. The server does not validate fields inside binary Yjs updates. |
+| BR-26 | Receivers merge per field through Yjs; a remote op touching an object being dragged rebases the delta; a remotely deleted object cancels the drag without commit or resurrection; object IDs are not reused in a session. |
+| BR-27 | Undo/redo is an inverse object/field transaction owned by the author's client and sent as a new transaction with `serverSeq`; only the author's ops are undone; the stack is cleared on leave. |
+| BR-28 | `serverSeq` is monotonic per Diagram, one per accepted transaction, persisted in `Diagram.serverSeq`, and survives sessions; scale-out requires shared/leased sequencing. |
+| BR-29 | Clients apply transactions through an ordered buffer and dedupe by sequence/transaction ID; a gap requires REQUEST_REPLAY and a late op is never applied directly. |
+| BR-30 | Reconnect uses `JOIN {lastSeq}` → REPLAY when the ring buffer covers it, otherwise RESYNC_FULL_STATE; no new transaction before handshake; disconnected-time operations queue locally. |
+| BR-31 | Cursor/drag is ephemeral over Awareness: no DB, sequence, replay or flush; drop/coalesce is latest-wins; only the mouse-release transaction is durable. |
+| BR-32 | Dirty flush/temp snapshot never creates or touches DiagramVersion; final flush creates at most one FINAL_FLUSH when content changed and skips otherwise. |
+| BR-33 | Membership is checked once at subscribe into the RAM authz cache and evicted on downgrade/revoke/leave/close; cursor/ephemeral handlers make no DB query. SessionParticipant only audits join/leave. |
+| BR-34 | The presence online list comes from Yjs Awareness; Spring's RAM cache is only authorization truth. Presence payload changes only on join/leave/role change. |
+| BR-35 | During drag, the client streams ephemeral drag at 30–60 Hz, coalesced by rAF; remote users see a ghost; mouse release sends exactly one `{x,y}` transaction. |
+| BR-36 | Remote cursor/ghost stays outside React state and SVG: external store plus DOM overlay transform via rAF; setState/full-canvas rerender on cursor movement is forbidden. |
+| BR-37 | Temp snapshots must be persisted through FlushScheduler; a RAM-only snapshot must not be described as crash recovery. |
 
-### 3.4 Giao diện hệ thống
+### 3.4 External interfaces
 
-**Giao diện người dùng**
+**User interfaces**
 
-| ID | Giao diện | Yêu cầu |
+| ID | Interface | Requirement |
 |---|---|---|
-| UI-01 | Workspace | Danh sách Diagram, tìm kiếm, nút tạo, trạng thái empty/error |
+| UI-01 | Workspace | Diagram list, search, create action, empty/error states |
 | UI-02 | Diagram editor | Canvas, shape palette, property panel, zoom, undo/redo |
-| UI-03 | Sharing | Mời người dùng, chọn quyền, đổi/thu hồi quyền |
-| UI-04 | Version history | Danh sách version, metadata, tạo snapshot, restore có xác nhận |
-| UI-05 | Presence | Participant list, cursor/ghost, trạng thái kết nối |
-| UI-06 | Session administration | Participant, trạng thái session, force end |
-| UI-07 | Reconnect banner | Reconnecting, backoff, resynced, lỗi không thể kết nối |
-| UI-08 | Access denied / not found | Không lộ nội dung Diagram không được phép |
+| UI-03 | Sharing | Invite users, choose permission, change/revoke access |
+| UI-04 | Version history | Version list, metadata, snapshot creation, confirmed restore |
+| UI-05 | Presence | Participant list, cursor/ghost, connection status |
+| UI-06 | Session administration | Participants, session status, force end |
+| UI-07 | Reconnect banner | Reconnecting, backoff, resynced, unrecoverable error |
+| UI-08 | Access denied / not found | Never reveals an unauthorized Diagram |
 
-**Giao diện phần mềm**
+**Software interfaces**
 
-| ID | Giao diện | Mô tả |
+| ID | Interface | Description |
 |---|---|---|
 | SW-01 | Spring REST/STOMP API | Diagram, access, version, session, presence notification |
-| SW-02 | Node.js Yjs sidecar | WebSocket binary cho Yjs sync và Awareness |
-| SW-03 | MySQL | Sáu thực thể, generated columns, unique/index, Flyway |
-| SW-04 | Prometheus | Metrics broadcast, flush, lock, gap, reconnect, membership |
+| SW-02 | Node.js Yjs sidecar | Binary WebSocket for Yjs sync and Awareness |
+| SW-03 | MySQL | Six entities, generated columns, unique/indexes, Flyway |
+| SW-04 | Prometheus | Broadcast, flush, lock, gap, reconnect and membership metrics |
 
-**Giao diện phần cứng:** HW-01 thiết bị chạy browser; HW-02 máy chủ triển khai ứng dụng/sidecar/DB.
+**Hardware interfaces:** HW-01 browser device; HW-02 server host for application, sidecar and database.
 
-**Giao diện truyền thông:** COM-01 HTTPS cho REST; COM-02 WebSocket binary cho Yjs/Awareness; COM-03 STOMP cho presence/flush notification; COM-04 JDBC nội bộ và metrics scrape.
+**Communication interfaces:** COM-01 HTTPS for REST; COM-02 binary WebSocket for Yjs/Awareness; COM-03 STOMP for presence/flush notifications; COM-04 internal JDBC and metrics scraping.
 
-### 3.5 Yêu cầu phi chức năng
+### 3.5 Non-functional requirements
 
-| ID | Yêu cầu | Tiêu chí kiểm chứng |
+| ID | Requirement | Verification criterion |
 |---|---|---|
-| NFR-01 | Tương tác nhạy | Thao tác UI phản hồi trong ngân sách hiệu năng của team; không block bởi cursor stream |
-| NFR-02 | Realtime dưới 500 ms trong mạng ổn định | Load test đo E2E send→apply: p95 < 500 ms, công bố p50/p95/p99 |
-| NFR-03 | Nhiều participant đồng thời | 100 WebSocket client; ít nhất một Diagram nhiều editor sửa cùng object |
-| NFR-04 | Chỉ người được phép truy cập | Authz server-side cho mọi read/write; test IDOR và thu hồi quyền |
-| NFR-05 | Bảo toàn version lịch sử | Restore tạo version mới; version cũ vẫn đọc được |
-| NFR-06 | Phục hồi gián đoạn mạng | Gap/reconnect test: không skip gap, REPLAY hoặc RESYNC đúng |
-| NFR-07 | Browser hiện đại | Chrome/Edge/Firefox/Safari bản còn hỗ trợ |
-| NFR-08 | Mở rộng loại Diagram | Thêm loại qua registry không sửa luồng lõi |
-| NFR-09 | Lưu trữ có cấu trúc, chỉnh sửa được | Nội dung JSON/Yjs được serialize và khôi phục |
-| NFR-10 | Nhất quán khi đồng thời | Lock + seq + broadcast trước release; Yjs field merge/rebase; fault test hội tụ |
+| NFR-01 | Responsive interaction | UI actions stay within the team's performance budget; cursor streaming never blocks the UI |
+| NFR-02 | Real-time updates below 500 ms on a stable network | Load test measures E2E send→apply: p95 < 500 ms; publish p50/p95/p99 |
+| NFR-03 | Multiple concurrent participants | 100 WebSocket clients; at least one Diagram with several editors on the same object |
+| NFR-04 | Authorized access only | Server-side authz for every read/write; IDOR and revocation tests |
+| NFR-05 | Preserve historical versions | Restore creates a new version; old versions remain readable |
+| NFR-06 | Recover from temporary network interruptions | Gap/reconnect tests: no skipped gap; correct REPLAY or RESYNC |
+| NFR-07 | Modern browsers | Supported Chrome/Edge/Firefox/Safari releases |
+| NFR-08 | Extensible diagram types | Add a type through the registry without changing the core flow |
+| NFR-09 | Structured, editable storage | JSON/Yjs content survives serialization and recovery |
+| NFR-10 | Consistency under concurrency | Lock + sequence + broadcast-before-release; Yjs field merge/rebase; convergence fault test |
 
-**Observability bắt buộc:** broadcast latency p50/p95/p99; end-to-end latency; sequence gaps/replay/resync; flush lag, duration, failures; lock wait; `@Version` retry; RAM residency; cursor drop/coalesce; số DB query từ cursor handler (mục tiêu 0); membership evict; reconnect outcome.
+**Required observability:** broadcast latency p50/p95/p99; end-to-end latency; sequence gaps/replay/resync; flush lag, duration and failures; lock wait; `@Version` retries; RAM residency; cursor drop/coalesce; database queries from cursor handlers (target 0); membership evictions; reconnect outcome.
 
-**Ma trận nghiệm thu số**
+**Numeric acceptance matrix**
 
-| Con số | Cách kiểm chứng | Tiêu chí pass |
+| Number | Verification | Pass criterion |
 |---|---|---|
 | < 500 ms | E2E send→apply | p95 < 500 ms |
-| Debounce 250–1000 ms | Flush lag metric | p95 lag ≤ ~1 s khi flush khỏe |
-| Temp snapshot 5 s | Fault test crash trước flush | Mất thực tế ≤ giới hạn cửa sổ flush |
-| Grace 2 phút | Rejoin tại phút 1; hết 2 phút | Rejoin dùng lại session, không version; hết grace tối đa một FINAL_FLUSH + ENDED |
-| 100 WS client | Load test hỗn hợp | 0 unrecovered gap, 0 lost transaction, cursor DB query = 0 |
+| Debounce 250–1000 ms | Flush-lag metric | p95 lag ≤ ~1 s while flush is healthy |
+| Temp snapshot 5 s | Crash-before-flush fault test | Actual loss within the flush-window limit |
+| Grace 2 minutes | Rejoin at minute 1; wait past 2 minutes | Rejoin reuses session with no version; expiry yields at most one FINAL_FLUSH + ENDED |
+| 100 WS clients | Mixed load test | Zero unrecovered gaps, zero lost transactions, zero cursor DB queries |
 
-**Fault test bắt buộc:** kill/reconnect; crash trước flush; concurrent same-object; grace; writer cũ mang `@Version` cũ; cursor/ephemeral không query DB và không rerender canvas.
+**Required fault tests:** kill/reconnect; crash before flush; concurrent same-object editing; grace behavior; stale writer with an old `@Version`; cursor/ephemeral traffic with no DB query and no canvas rerender.
 
-### 3.6 Tóm tắt yêu cầu dữ liệu
+### 3.6 Data requirements summary
 
-| Thực thể | Vai trò | Thuộc tính chính |
+| Entity | Responsibility | Main attributes |
 |---|---|---|
-| User | Định danh người dùng và participant | userId, fullName, email, passwordHash, createdAt |
-| Diagram | Thực thể trung tâm | diagramId, ownerId, name, description, diagramType, content, currentVersionId, serverSeq, lastFlushedSeq, flushedAt, objectVersion |
-| DiagramVersion | Snapshot bất biến | versionId, diagramId, versionNumber, snapshot, createdBy, sessionId, serverSeq, source, createdAt |
-| DiagramSession | Phiên cộng tác | sessionId, diagramId, status, startedAt, endedAt, lastActiveAt, tempSnapshot, lastSnapshotAt, lastSnapshotSeq, flushedSeq, flushedAt |
-| SessionParticipant | Lịch sử tham gia | participantId, sessionId, userId, role, joinedAt, leftAt, connectionStatus |
-| DiagramAccess | Grant quyền | accessId, diagramId, userId, permission, grantedAt |
+| User | Identity and participant | userId, fullName, email, passwordHash, createdAt |
+| Diagram | Central entity | diagramId, ownerId, name, description, diagramType, content, currentVersionId, serverSeq, lastFlushedSeq, flushedAt, objectVersion |
+| DiagramVersion | Immutable snapshot | versionId, diagramId, versionNumber, snapshot, createdBy, sessionId, serverSeq, source, createdAt |
+| DiagramSession | Collaboration session | sessionId, diagramId, status, startedAt, endedAt, lastActiveAt, tempSnapshot, lastSnapshotAt, lastSnapshotSeq, flushedSeq, flushedAt |
+| SessionParticipant | Participation history | participantId, sessionId, userId, role, joinedAt, leftAt, connectionStatus |
+| DiagramAccess | Permission grant | accessId, diagramId, userId, permission, grantedAt |
 
-Trạng thái runtime không nằm trong ERD: `LiveDocument`, per-diagram lock, replay ring-buffer, membership cache, undo stack, Yjs awareness. Không có op-log table trong v1.2.
+Runtime state is outside the ERD: `LiveDocument`, per-diagram lock, replay ring buffer, membership cache, undo stack and Yjs awareness. There is no op-log table in v1.2.
 
 ## References
 
