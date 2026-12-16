@@ -1,0 +1,163 @@
+@startuml DICS-B-SEQ-25
+' DICS Sequence Diagram: UC-25 Restore Version
+' Phase B: Analysis - Dynamic Model
+' Restore creates NEW version, preserves history
+
+!define ACTOR_COLOR #2E86AB
+!define BOUNDARY_COLOR #F18F01
+!define CONTROL_COLOR #A23B72
+!define ENTITY_COLOR #C73E1D
+
+skinparam sequenceMessageAlign center
+
+actor "Owner" as Owner ACTOR_COLOR
+participant ":VersionUI" as UI <<boundary>> BOUNDARY_COLOR
+participant ":VersionCoordinator" as Coord <<control>> CONTROL_COLOR
+participant ":AccessControl" as Access <<control>> CONTROL_COLOR
+participant ":DiagramVersion" as Version <<entity>> ENTITY_COLOR
+participant ":Diagram" as Diagram <<entity>> ENTITY_COLOR
+participant ":DiagramSession" as Session <<entity>> ENTITY_COLOR
+
+Owner -> UI: 1: viewHistory(diagramId)
+activate UI
+
+UI -> Coord: 2: getVersionHistory(diagramId)
+activate Coord
+
+Coord -> Version: 3: findByDiagramId(diagramId)
+activate Version
+Version --> Coord: 4: versions[]
+deactivate Version
+
+Coord --> UI: 5: VersionListDTO[]
+UI --> Owner: 6: displayVersions(list)
+
+Owner -> UI: 7: selectVersion(versionId)
+UI -> Coord: 8: getVersionDetail(versionId)
+activate Coord
+
+Coord -> Version: 9: findById(versionId)
+activate Version
+Version --> Coord: 10: version
+deactivate Version
+
+Coord --> UI: 11: VersionDetailDTO(content, metadata)
+UI --> Owner: 12: displayVersionContent(preview)
+
+Owner -> UI: 13: clickRestore(versionId)
+
+UI -> Coord: 14: restoreVersion(userId, diagramId, versionId)
+activate Coord
+
+Coord -> Access: 15: checkPermission(userId, diagramId, "ADMIN")
+activate Access
+Access --> Coord: 16: authorized (Owner only)
+deactivate Access
+
+alt unauthorized (not Owner)
+  Coord --> UI: error("Only Owner can restore")
+  UI --> Owner: display error
+else authorized
+
+  Coord -> Session: 17: findActiveSession(diagramId)
+  activate Session
+
+  alt Active session exists
+    Session --> Coord: 18: activeSession
+    Coord --> UI: error("Cannot restore during active session")
+    UI --> Owner: display error
+    note right: Prevent restore during collaboration
+  else No active session
+    Session --> Coord: 18: null
+
+    Coord -> Version: 19: findById(versionId)
+    activate Version
+    Version --> Coord: 20: oldVersion
+    deactivate Version
+
+    Coord -> Diagram: 21: findById(diagramId)
+    activate Diagram
+    Diagram --> Coord: 22: diagram
+    deactivate Diagram
+
+    Coord -> Version: 23: getLatestVersionNumber(diagramId)
+    activate Version
+    Version --> Coord: 24: latestVersionNum
+    deactivate Version
+
+    Coord -> Diagram: 25: updateContent(oldVersion.content)
+    activate Diagram
+    Diagram -> Diagram: 26: content = oldVersion.content
+    Diagram -> Diagram: 27: updatedAt = now()
+    Diagram --> Coord: 28: updated
+    deactivate Diagram
+
+    Coord -> Version: 29: <<create>>(diagramId, latestVersionNum + 1)
+    activate Version
+    Version -> Version: 30: versionNumber = latestVersionNum + 1
+    Version -> Version: 31: source = RESTORE
+    Version -> Version: 32: content = oldVersion.content
+    Version -> Version: 33: createdBy = userId
+    Version -> Version: 34: comment = "Restored from v" + oldVersion.versionNumber
+    Version --> Coord: 35: newVersion
+    deactivate Version
+
+    note right of Version
+      **NEW Version Created:**
+      - source = RESTORE
+      - versionNumber incremented
+      - Original version UNCHANGED
+      - History preserved
+    end note
+
+    Coord --> UI: 36: RestoreResultDTO(newVersionId, versionNumber)
+    UI --> Owner: 37: displaySuccess("Restored to version X, created version Y")
+
+  end
+
+  deactivate Session
+
+end
+
+deactivate Coord
+deactivate UI
+
+note over Diagram
+  **After Restore:**
+  - Diagram.content = old version content
+  - New DiagramVersion created
+  - Version number increased
+  - History intact (no deletion)
+end note
+
+note bottom
+  **Restore Rules:**
+
+  1. **Only Owner can restore** (ADMIN permission)
+
+  2. **Cannot restore during active session**
+     - Prevents conflicts with live editing
+     - User must wait for session to end
+
+  3. **Restore creates NEW version**
+     - Does NOT overwrite history
+     - Original version unchanged
+     - Version numbers only increase
+
+  4. **Source = RESTORE**
+     - Distinguishes from MANUAL and FINAL_FLUSH
+     - Tracks provenance
+
+  5. **Content copied, not moved**
+     - Old version remains restorable
+     - Can restore multiple times
+     - Full audit trail maintained
+
+  **Example:**
+  - Diagram has versions 1, 2, 3, 4, 5
+  - Owner restores version 2
+  - Result: versions 1, 2, 3, 4, 5, 6 (where 6 = copy of 2)
+  - Version 2 is still available
+end note
+
+@enduml

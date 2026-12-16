@@ -1,0 +1,180 @@
+<mxfile host="app.diagrams.net" modified="2024-12-16T00:00:00.000Z" agent="Manual" version="22.1.11" etag="manual" type="device">
+  <diagram name="DICS-Use-Case" id="use-case-diagram">
+    <mxGraphModel dx="1434" dy="844" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- System Boundary -->
+        <mxCell id="system" value="DICS - Diagram Interaction &amp; Collaboration System" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fillColor=#F18F01;strokeColor=#000000;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="400" y="100" width="1000" height="1000" as="geometry" />
+        </mxCell>
+
+        <!-- Actors -->
+        <mxCell id="actor-user" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#2E86AB;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="200" y="300" width="60" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor-viewer" value="Viewer" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#2E86AB;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="200" y="500" width="60" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor-editor" value="Editor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#2E86AB;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="200" y="700" width="60" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="actor-owner" value="Owner" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#2E86AB;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="200" y="900" width="60" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases - Authentication -->
+        <mxCell id="uc01" value="UC-01: Register Account" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="150" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc02" value="UC-02: Login" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="150" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc03" value="UC-03: Logout" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="860" y="150" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases - Diagram Management -->
+        <mxCell id="uc04" value="UC-04: Create Diagram" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="270" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc05" value="UC-05: Open Diagram" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="270" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc07" value="UC-07: Search Diagrams" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="860" y="270" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases - Collaboration -->
+        <mxCell id="uc09" value="UC-09: Join Session" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc12" value="UC-12: Edit Content" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc13" value="UC-13: Collaborative Editing" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="860" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc14" value="UC-14: Save Changes (AutoSave)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="400" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases - Version Management -->
+        <mxCell id="uc17" value="UC-17: Create Snapshot" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="530" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc23" value="UC-23: View History" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="530" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc25" value="UC-25: Restore Version" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="860" y="530" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Use Cases - Sharing -->
+        <mxCell id="uc18" value="UC-18: Share Diagram" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="660" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc19" value="UC-19: Revoke Access" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="660" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc20" value="UC-20: Delete Diagram" style="ellipse;whiteSpace=wrap;html=1;fillColor=#A23B72;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="860" y="660" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Associations - User -->
+        <mxCell id="link-user-uc01" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-user" target="uc01">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-user-uc02" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-user" target="uc02">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-user-uc04" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-user" target="uc04">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Associations - Viewer -->
+        <mxCell id="link-viewer-uc05" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-viewer" target="uc05">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-viewer-uc23" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-viewer" target="uc23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Associations - Editor -->
+        <mxCell id="link-editor-uc09" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-editor" target="uc09">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-editor-uc12" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-editor" target="uc12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-editor-uc13" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-editor" target="uc13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-editor-uc14" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-editor" target="uc14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Associations - Owner -->
+        <mxCell id="link-owner-uc17" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-owner" target="uc17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-owner-uc18" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-owner" target="uc18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-owner-uc19" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-owner" target="uc19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-owner-uc20" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-owner" target="uc20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="link-owner-uc25" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-owner" target="uc25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Generalization arrows -->
+        <mxCell id="gen-editor-user" style="endArrow=block;endFill=0;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-editor" target="actor-user">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gen-viewer-user" style="endArrow=block;endFill=0;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-viewer" target="actor-user">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gen-owner-editor" style="endArrow=block;endFill=0;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor-owner" target="actor-editor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Notes -->
+        <mxCell id="note1" value="DICS v1.2&#xa;25 Use Cases&#xa;4 Actors&#xa;Role Hierarchy: Owner → Editor → Viewer → User" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FFFFCC;strokeColor=#000000;align=left;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="150" width="150" height="120" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

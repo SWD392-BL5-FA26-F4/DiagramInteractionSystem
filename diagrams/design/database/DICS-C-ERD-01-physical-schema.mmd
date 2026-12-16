@@ -1,0 +1,91 @@
+```mermaid
+erDiagram
+    USER ||--o{ DIAGRAM : owns
+    USER ||--o{ DIAGRAM_VERSION : creates
+    USER ||--o{ SESSION_PARTICIPANT : participates
+    USER ||--o{ DIAGRAM_ACCESS : receives
+    USER ||--o{ DIAGRAM_ACCESS : grants
+
+    DIAGRAM ||--o{ DIAGRAM_VERSION : "has versions"
+    DIAGRAM ||--o| DIAGRAM_SESSION : "active session"
+    DIAGRAM ||--o{ DIAGRAM_ACCESS : "access grants"
+
+    DIAGRAM_SESSION ||--|{ SESSION_PARTICIPANT : "has participants"
+
+    USER {
+        uuid user_id PK
+        varchar email UK "UNIQUE"
+        varchar password_hash
+        varchar display_name
+        enum role "USER,EDITOR,VIEWER,OWNER,ADMIN"
+        timestamp created_at
+        timestamp last_login_at
+    }
+
+    DIAGRAM {
+        uuid diagram_id PK
+        uuid owner_id FK
+        varchar title
+        longtext content "Serialized Y.Doc"
+        bigint server_seq "Monotonic counter"
+        timestamp created_at
+        timestamp updated_at
+        varchar active_diagram_id UK "UNIQUE nullable, enforces 1 ACTIVE session"
+    }
+
+    DIAGRAM_VERSION {
+        uuid version_id PK
+        uuid diagram_id FK
+        int version_number "Monotonic per diagram"
+        longtext content "Immutable snapshot"
+        enum source "MANUAL,FINAL_FLUSH,RESTORE"
+        uuid created_by FK
+        timestamp created_at
+        text comment "nullable"
+    }
+
+    DIAGRAM_SESSION {
+        uuid session_id PK
+        uuid diagram_id FK
+        enum status "ACTIVE,GRACE_PERIOD,ENDED"
+        bigint start_seq
+        bigint current_seq
+        timestamp started_at
+        timestamp last_activity_at
+        timestamp ended_at "nullable"
+        longtext temp_snapshot "DB-stored, survives crash"
+    }
+
+    SESSION_PARTICIPANT {
+        uuid participant_id PK
+        uuid session_id FK
+        uuid user_id FK
+        enum role "OWNER,EDITOR,VIEWER"
+        timestamp joined_at
+        timestamp last_heartbeat
+        timestamp left_at "nullable, NULL = active"
+    }
+
+    DIAGRAM_ACCESS {
+        uuid access_id PK
+        uuid diagram_id FK
+        uuid user_id FK
+        enum permission "VIEW,EDIT,SHARE,DELETE,ADMIN"
+        uuid granted_by FK
+        timestamp granted_at
+        timestamp expires_at "nullable"
+    }
+```
+
+**Key Constraints:**
+- `active_diagram_id` UNIQUE nullable → enforces max 1 ACTIVE session per diagram
+- `(diagram_id, version_number)` UNIQUE → sequential versions
+- `(diagram_id, user_id, permission)` UNIQUE → no duplicate grants
+
+**Indexes:**
+- `idx_owner` on `diagram(owner_id)`
+- `idx_diagram_version` on `diagram_version(diagram_id, version_number)`
+- `idx_active_sessions` on `diagram_session(status, last_activity_at)`
+- `idx_active_participants` on `session_participant(session_id, left_at)`
+
+**Database:** MySQL 8.0+ / InnoDB (ACID transactions)

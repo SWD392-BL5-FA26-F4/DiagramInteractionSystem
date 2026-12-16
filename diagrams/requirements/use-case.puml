@@ -1,0 +1,143 @@
+@startuml DICS-A-UC-01
+' DICS Use Case Diagram
+' Phase A: Requirements
+' 25 Use Cases, 4 Actors
+
+!define ACTOR_COLOR #2E86AB
+!define UC_COLOR #A23B72
+!define SYSTEM_COLOR #F18F01
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as User <<Actor>> ACTOR_COLOR
+actor "Editor" as Editor <<Actor>> ACTOR_COLOR
+actor "Owner" as Owner <<Actor>> ACTOR_COLOR
+actor "Viewer" as Viewer <<Actor>> ACTOR_COLOR
+
+rectangle "DICS - Diagram Interaction & Collaboration System" <<System>> SYSTEM_COLOR {
+
+  package "Authentication & User Management" {
+    usecase "UC-01: Register Account" as UC01
+    usecase "UC-02: Login" as UC02
+    usecase "UC-03: Logout" as UC03
+  }
+
+  package "Diagram Management" {
+    usecase "UC-04: Create Diagram" as UC04
+    usecase "UC-05: Open Diagram" as UC05
+    usecase "UC-06: Close Diagram" as UC06
+    usecase "UC-07: Search Diagrams" as UC07
+    usecase "UC-08: View Diagram Details" as UC08
+    usecase "UC-20: Delete Diagram" as UC20
+  }
+
+  package "Real-time Collaboration" {
+    usecase "UC-09: Join Session" as UC09
+    usecase "UC-10: Leave Session" as UC10
+    usecase "UC-11: Reconnect" as UC11
+    usecase "UC-12: Edit Content" as UC12
+    usecase "UC-13: Collaborative Editing" as UC13
+    usecase "UC-14: Save Changes\n(AutoSave)" as UC14
+    usecase "UC-15: View Participants" as UC15
+    usecase "UC-16: Update Presence" as UC16
+  }
+
+  package "Version Management" {
+    usecase "UC-17: Create Snapshot" as UC17
+    usecase "UC-23: View History" as UC23
+    usecase "UC-24: Compare Versions" as UC24
+    usecase "UC-25: Restore Version" as UC25
+  }
+
+  package "Sharing & Access Control" {
+    usecase "UC-18: Share Diagram" as UC18
+    usecase "UC-19: Revoke Access" as UC19
+  }
+
+  package "Import/Export" {
+    usecase "UC-21: Export Diagram" as UC21
+    usecase "UC-22: Import Diagram" as UC22
+  }
+}
+
+' User relationships (base role)
+User --> UC01
+User --> UC02
+User --> UC03
+User --> UC04
+User --> UC07
+User --> UC08
+
+' Viewer relationships (read-only)
+Viewer --> UC05
+Viewer --> UC06
+Viewer --> UC23
+Viewer --> UC24
+
+' Editor relationships (can edit)
+Editor --> UC09
+Editor --> UC10
+Editor --> UC11
+Editor --> UC12
+Editor --> UC13
+Editor --> UC14
+Editor --> UC15
+Editor --> UC16
+Editor --> UC21
+Editor --> UC22
+
+' Owner relationships (full control)
+Owner --> UC17
+Owner --> UC18
+Owner --> UC19
+Owner --> UC20
+Owner --> UC25
+
+' Role hierarchy (generalization)
+Editor --|> User : inherits
+Viewer --|> User : inherits
+Owner --|> Editor : inherits
+
+note right of User
+  **User** (Base Role)
+  - Create diagrams
+  - View owned diagrams
+  - Search & browse
+end note
+
+note right of Viewer
+  **Viewer** (Read-Only)
+  - View shared diagrams
+  - Follow real-time updates
+  - View version history
+end note
+
+note right of Editor
+  **Editor** (Collaborator)
+  - Join sessions
+  - Edit content
+  - Real-time collaboration
+  - Import/Export
+end note
+
+note right of Owner
+  **Owner** (Full Control)
+  - Share diagrams
+  - Manage access
+  - Version snapshots
+  - Delete diagrams
+  - Restore versions
+end note
+
+note bottom of SYSTEM_COLOR
+  **DICS v1.2**
+  Diagram-centric real-time collaboration platform
+
+  Core Entities: User, Diagram, DiagramVersion,
+  DiagramSession, SessionParticipant, DiagramAccess
+
+  Architecture: Spring Boot + Yjs Sidecar + React
+end note
+
+@enduml

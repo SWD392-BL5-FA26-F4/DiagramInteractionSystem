@@ -1,0 +1,152 @@
+```mermaid
+classDiagram
+    class User {
+        +UUID userId
+        +String email
+        +String passwordHash
+        +String displayName
+        +UserRole role
+        +Timestamp createdAt
+        +Timestamp lastLoginAt
+        +authenticate(password) boolean
+        +hasPermission(diagram, action) boolean
+    }
+
+    class Diagram {
+        +UUID diagramId
+        +String title
+        +Text content
+        +UUID ownerId
+        +Long serverSeq
+        +Timestamp createdAt
+        +Timestamp updatedAt
+        +String activeDiagramId
+        +hasActiveSession() boolean
+        +incrementSeq() Long
+    }
+
+    class DiagramVersion {
+        +UUID versionId
+        +UUID diagramId
+        +Integer versionNumber
+        +Text content
+        +VersionSource source
+        +String comment
+        +UUID createdBy
+        +Timestamp createdAt
+        +isRestorable() boolean
+    }
+
+    class DiagramSession {
+        +UUID sessionId
+        +UUID diagramId
+        +SessionStatus status
+        +Long startSeq
+        +Long currentSeq
+        +Text tempSnapshot
+        +Timestamp startedAt
+        +Timestamp endedAt
+        +Timestamp lastActivityAt
+        +isActive() boolean
+        +isInGracePeriod() boolean
+        +shouldCreateFinalFlush() boolean
+    }
+
+    class SessionParticipant {
+        +UUID participantId
+        +UUID sessionId
+        +UUID userId
+        +ParticipantRole role
+        +Timestamp joinedAt
+        +Timestamp leftAt
+        +Timestamp lastHeartbeat
+        +isConnected() boolean
+        +canEdit() boolean
+    }
+
+    class DiagramAccess {
+        +UUID accessId
+        +UUID diagramId
+        +UUID userId
+        +Permission permission
+        +UUID grantedBy
+        +Timestamp grantedAt
+        +Timestamp expiresAt
+        +isValid() boolean
+        +allows(action) boolean
+    }
+
+    class UserRole {
+        <<enumeration>>
+        USER
+        EDITOR
+        VIEWER
+        OWNER
+        ADMIN
+    }
+
+    class SessionStatus {
+        <<enumeration>>
+        ACTIVE
+        GRACE_PERIOD
+        ENDED
+    }
+
+    class ParticipantRole {
+        <<enumeration>>
+        OWNER
+        EDITOR
+        VIEWER
+    }
+
+    class Permission {
+        <<enumeration>>
+        VIEW
+        EDIT
+        SHARE
+        DELETE
+        ADMIN
+    }
+
+    class VersionSource {
+        <<enumeration>>
+        MANUAL
+        FINAL_FLUSH
+        RESTORE
+    }
+
+    %% Relationships
+    User "1" -- "0..*" Diagram : owns
+    User "1" -- "0..*" DiagramVersion : creates
+    User "1" -- "0..*" SessionParticipant : participates
+    User "1" -- "0..*" DiagramAccess : receives
+    User "1" -- "0..*" DiagramAccess : grants
+
+    Diagram "1" -- "0..*" DiagramVersion : versions
+    Diagram "1" -- "0..1" DiagramSession : activeSession
+    Diagram "1" -- "0..*" DiagramAccess : accessGrants
+
+    DiagramSession "1" -- "1..*" SessionParticipant : participants
+
+    User -- UserRole
+    SessionParticipant -- ParticipantRole
+    DiagramSession -- SessionStatus
+    DiagramAccess -- Permission
+    DiagramVersion -- VersionSource
+
+    note for User "Base authenticated role\nCumulative role hierarchy:\nOwner → Editor → Viewer → User"
+
+    note for Diagram "Central Entity\ncontent: LiveDocument on RAM (Yjs)\nserverSeq: Total ordering per diagram\nactiveDiagramId: DB-enforced exactly-one-ACTIVE"
+
+    note for DiagramVersion "Immutable snapshots with provenance\nSources: MANUAL, FINAL_FLUSH, RESTORE\n\nNOT created by:\n- Dirty flush (updates Diagram.content)\n- Temp snapshot (updates DiagramSession.tempSnapshot)"
+
+    note for DiagramSession "tempSnapshot: DB-stored (survives crash)\nGrace period: 2min after last participant\nMax 1 FINAL_FLUSH version per session"
+```
+
+**6 Core Entities (Mandatory per §14.16/19):**
+1. **User** - System users with roles
+2. **Diagram** - Central entity (diagram-centric)
+3. **DiagramVersion** - Immutable snapshots
+4. **DiagramSession** - Collaborative editing sessions
+5. **SessionParticipant** - User participation tracking
+6. **DiagramAccess** - Permission grants per diagram

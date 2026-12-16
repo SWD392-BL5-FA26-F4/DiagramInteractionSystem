@@ -1,0 +1,83 @@
+```mermaid
+graph TB
+    subgraph "Client Browser"
+        React["React App (SPA)"]
+        YjsClient["Yjs Client"]
+        WSClient["WebSocket Client"]
+    end
+
+    subgraph "Application Server"
+        subgraph "Spring Boot Container (JVM)"
+            RestAPI["REST API<br/>DiagramController<br/>AuthController<br/>VersionController"]
+            BizLogic["Business Logic<br/>DiagramService<br/>SessionManager<br/>AccessControl"]
+            Flush["FlushScheduler<br/>DirtyFlushTask<br/>TempSnapshotTask<br/>FinalFlushTask"]
+        end
+
+        subgraph "Yjs Sidecar (Node.js)"
+            Hocus["Hocuspocus Server<br/>yjs-sync.js<br/>awareness-handler.js"]
+            LiveDoc["LiveDocument Store (RAM)<br/>Y.Doc instances<br/>serverSeq counter"]
+        end
+    end
+
+    subgraph "MySQL Database"
+        DB["Persistence<br/>diagram<br/>diagram_version<br/>diagram_session<br/>session_participant<br/>diagram_access<br/>user"]
+    end
+
+    React -->|HTTPS/REST<br/>JSON requests| RestAPI
+    YjsClient -->|WebSocket (Binary)<br/>Yjs sync protocol| Hocus
+    WSClient -->|STOMP/WebSocket<br/>Presence, notifications| RestAPI
+
+    RestAPI --> BizLogic
+    BizLogic --> Flush
+    Flush -->|HTTP API<br/>getDocumentState()| Hocus
+    RestAPI -->|JDBC/JPA| DB
+
+    Flush -->|Write operations<br/>(Single Writer)| DB
+    Hocus --> LiveDoc
+
+    style React fill:#2E86AB,color:#fff
+    style YjsClient fill:#A23B72,color:#fff
+    style RestAPI fill:#F18F01,color:#fff
+    style Hocus fill:#6A4C93,color:#fff
+    style LiveDoc fill:#C73E1D,color:#fff
+    style Flush fill:#A23B72,color:#fff
+    style DB fill:#2E86AB,color:#fff
+```
+
+**DICS v1.2 Three-Tier Architecture**
+
+**Client Responsibilities:**
+- Diagram rendering (canvas)
+- User input handling
+- Yjs Y.Doc client binding
+- Cursor/presence via Awareness
+- Optimistic UI updates
+
+**Spring Boot (Port 8080):**
+- REST API (auth, CRUD)
+- Access control enforcement
+- Business logic
+- STOMP notifications
+- Single writer via FlushScheduler
+
+**Yjs Sidecar (Port 1234):**
+- Yjs CRDT synchronization
+- LiveDocument on RAM
+- Binary WebSocket (Y-protocol)
+- Ephemeral Awareness channel
+- serverSeq per diagram
+- **Why Node.js?** No mature Yjs port for JVM
+
+**MySQL (Port 3306):**
+- User accounts & permissions
+- Diagram metadata & content
+- Version snapshots
+- Session records
+- Access grants
+
+**Key Design Decisions:**
+- Yjs in Node.js sidecar (not JVM)
+- FlushScheduler is single writer to DB
+- Three-layer flush: dirty (250-1000ms), temp (5s), final (grace end)
+- Ephemeral Awareness channel (cursor at 60fps, no DB)
+- 2-minute grace period after last participant leaves

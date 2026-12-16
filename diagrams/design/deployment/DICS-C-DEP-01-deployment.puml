@@ -1,0 +1,145 @@
+@startuml DICS-C-DEP-01
+' DICS Deployment Diagram
+' Phase C: Design - Deployment View
+' Three-tier architecture: Browser, App Server + Sidecar, Database
+
+!define NODE_COLOR #2E86AB
+!define COMPONENT_COLOR #A23B72
+!define ARTIFACT_COLOR #F18F01
+
+skinparam componentStyle rectangle
+
+node "Client Browser" <<device>> NODE_COLOR {
+  component "React App" <<SPA>> COMPONENT_COLOR {
+    artifact "diagram-editor.js" ARTIFACT_COLOR
+    artifact "yjs-client.js" ARTIFACT_COLOR
+    artifact "websocket-client.js" ARTIFACT_COLOR
+  }
+}
+
+node "Application Server" <<server>> NODE_COLOR {
+
+  node "Spring Boot Container" <<JVM>> {
+    component "REST API" <<service>> COMPONENT_COLOR {
+      artifact "DiagramController" ARTIFACT_COLOR
+      artifact "AuthController" ARTIFACT_COLOR
+      artifact "VersionController" ARTIFACT_COLOR
+    }
+
+    component "Business Logic" <<service>> COMPONENT_COLOR {
+      artifact "DiagramService" ARTIFACT_COLOR
+      artifact "SessionManager" ARTIFACT_COLOR
+      artifact "AccessControl" ARTIFACT_COLOR
+    }
+
+    component "FlushScheduler" <<service>> COMPONENT_COLOR {
+      artifact "DirtyFlushTask" ARTIFACT_COLOR
+      artifact "TempSnapshotTask" ARTIFACT_COLOR
+      artifact "FinalFlushTask" ARTIFACT_COLOR
+    }
+  }
+
+  node "Yjs Sidecar" <<Node.js>> {
+    component "Hocuspocus Server" <<service>> COMPONENT_COLOR {
+      artifact "yjs-sync.js" ARTIFACT_COLOR
+      artifact "awareness-handler.js" ARTIFACT_COLOR
+      artifact "auth-hook.js" ARTIFACT_COLOR
+    }
+
+    component "LiveDocument Store" <<RAM>> COMPONENT_COLOR {
+      artifact "Y.Doc instances" ARTIFACT_COLOR
+      artifact "serverSeq counter" ARTIFACT_COLOR
+    }
+  }
+}
+
+database "MySQL Database" <<database>> NODE_COLOR {
+  component "Persistence" <<schema>> COMPONENT_COLOR {
+    artifact "diagram" ARTIFACT_COLOR
+    artifact "diagram_version" ARTIFACT_COLOR
+    artifact "diagram_session" ARTIFACT_COLOR
+    artifact "session_participant" ARTIFACT_COLOR
+    artifact "diagram_access" ARTIFACT_COLOR
+    artifact "user" ARTIFACT_COLOR
+  }
+}
+
+' Client to Server connections
+"React App" --> "REST API" : HTTPS/REST\nJSON requests
+"yjs-client.js" --> "Hocuspocus Server" : WebSocket (Binary)\nYjs sync protocol
+"websocket-client.js" --> "REST API" : STOMP/WebSocket\nPresence, notifications
+
+' Server internal connections
+"REST API" --> "Business Logic" : Method calls
+"Business Logic" --> "FlushScheduler" : Event triggers
+"FlushScheduler" --> "Hocuspocus Server" : HTTP API\ngetDocumentState()
+"REST API" --> "Persistence" : JDBC/JPA
+
+' Sidecar to database
+"FlushScheduler" --> "Persistence" : Write operations\n(Single Writer)
+
+' Notes
+note right of "React App"
+  **Client Responsibilities:**
+  - Diagram rendering (canvas)
+  - User input handling
+  - Yjs Y.Doc client binding
+  - Cursor/presence via Awareness
+  - Optimistic UI updates
+end note
+
+note bottom of "Spring Boot Container"
+  **Spring Boot Responsibilities:**
+  - REST API (auth, CRUD)
+  - Access control enforcement
+  - Business logic
+  - STOMP notifications
+  - Single writer via FlushScheduler
+
+  Port: 8080 (HTTP/HTTPS)
+end note
+
+note bottom of "Yjs Sidecar"
+  **Node.js Sidecar Responsibilities:**
+  - Yjs CRDT synchronization
+  - LiveDocument on RAM
+  - Binary WebSocket (Y-protocol)
+  - Ephemeral Awareness channel
+  - serverSeq per diagram
+
+  Port: 1234 (WebSocket)
+
+  **Why Node.js?**
+  No mature Yjs port for JVM (§9.1)
+end note
+
+note left of "MySQL Database"
+  **Persistence:**
+  - User accounts & permissions
+  - Diagram metadata & content
+  - Version snapshots
+  - Session records
+  - Access grants
+
+  Port: 3306
+  Engine: InnoDB (ACID)
+end note
+
+note bottom
+  **DICS v1.2 Architecture**
+
+  **Key Design Decisions:**
+  - Yjs in Node.js sidecar (not JVM) - no mature JVM port
+  - FlushScheduler is single writer to DB
+  - Three-layer flush: dirty (250-1000ms), temp (5s), final (grace end)
+  - Ephemeral Awareness channel (cursor at 60fps, no DB)
+  - 2-minute grace period after last participant leaves
+
+  **Transport:**
+  - Client ↔ Sidecar: WebSocket (Yjs binary sync + Awareness)
+  - Client ↔ Spring: REST (JSON) + STOMP (presence/notifications)
+  - Spring ↔ Sidecar: HTTP REST (FlushScheduler reads state)
+  - Spring ↔ DB: JDBC/JPA
+end note
+
+@enduml
