@@ -5,16 +5,20 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "diagrams")
+@Table(name = "diagrams", indexes = {
+        @Index(name = "idx_diagrams_owner_updated", columnList = "ownerId,updatedAt")
+})
 public class Diagram {
 
     @Id
@@ -44,6 +48,20 @@ public class Diagram {
     private boolean allowEditorSnapshot = true;
 
     private boolean allowEditorRestore = false;
+
+    // ---- v1.2 realtime persistence markers (master §5.2/§12.2) ----
+    /** Authoritative monotonic sequence, persisted by the sidecar/Spring flush path. */
+    private long serverSeq = 0L;
+
+    /** Highest serverSeq already written to {@code content} by FlushScheduler. */
+    private long lastFlushedSeq = 0L;
+
+    private Instant flushedAt;
+
+    /** Optimistic-lock guard for DB writes; distinct from DiagramVersion.versionNumber. */
+    @Version
+    @Column(name = "object_version")
+    private Long objectVersion;
 
     private Instant createdAt = Instant.now();
 
@@ -174,6 +192,38 @@ public class Diagram {
 
     public void setAllowEditorRestore(boolean allowEditorRestore) {
         this.allowEditorRestore = allowEditorRestore;
+    }
+
+    public long getServerSeq() {
+        return serverSeq;
+    }
+
+    public void setServerSeq(long serverSeq) {
+        this.serverSeq = serverSeq;
+    }
+
+    public long getLastFlushedSeq() {
+        return lastFlushedSeq;
+    }
+
+    public void setLastFlushedSeq(long lastFlushedSeq) {
+        this.lastFlushedSeq = lastFlushedSeq;
+    }
+
+    public Instant getFlushedAt() {
+        return flushedAt;
+    }
+
+    public void setFlushedAt(Instant flushedAt) {
+        this.flushedAt = flushedAt;
+    }
+
+    public Long getObjectVersion() {
+        return objectVersion;
+    }
+
+    public void setObjectVersion(Long objectVersion) {
+        this.objectVersion = objectVersion;
     }
 
     public Instant getCreatedAt() {

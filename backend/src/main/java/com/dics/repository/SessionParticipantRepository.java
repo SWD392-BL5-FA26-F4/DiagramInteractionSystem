@@ -14,5 +14,9 @@ public interface SessionParticipantRepository extends JpaRepository<SessionParti
 
     Optional<SessionParticipant> findBySessionIdAndUserIdAndLeftAtIsNull(String sessionId, String userId);
 
+    long countBySessionIdAndLeftAtIsNull(String sessionId);
+
+    List<SessionParticipant> findBySessionIdAndLeftAtIsNullOrderByJoinedAtDesc(String sessionId);
+
     void deleteBySessionId(String sessionId);
 }

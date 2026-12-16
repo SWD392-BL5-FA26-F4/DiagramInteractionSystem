@@ -1,18 +1,55 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
-  <diagram name="DICS-C-PIMPSM-01 PIM PSM Register" id="pc-dics-c-pimpsm-">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1260" math="0" shadow="0">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-16T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
+  <diagram id="PIMPSM-01 Register" name="PIMPSM-01 Register">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1850" pageHeight="1050" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-<mxCell id="3" value="DICS-C-PIMPSM-01 — PIM/PSM Grouping Register (T3-13-PIMPSM, Item 13)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1400" height="30" as="geometry" /></mxCell>
-<mxCell id="4" value="One diagram, exactly one group (plan §8.6). PIM = platform-independent (business flow / conceptual class). PSM = bound to concrete technology after an Item 9 ADR." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=12;fontStyle=1;fontStyle=0;" vertex="1" parent="1"><mxGeometry x="40" y="54" width="1580" height="24" as="geometry" /></mxCell>
-<mxCell id="5" value="&lt;b&gt;PIM — Platform Independent Model&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;BP-1..BP-5  &lt;b&gt;BPMN&lt;/b&gt; (Phase A)&lt;br/&gt;UC-01  &lt;b&gt;Use-Case Diagram&lt;/b&gt; (25 UC)&lt;br/&gt;EXP-01..05  UC descriptions&lt;br/&gt;D2a-01 Context · D2a-02 Boundary&lt;br/&gt;D2a-03 Entity Class · D2a-04 Control Tree&lt;br/&gt;CD-01..CD-21  Communication (incl. v2)&lt;br/&gt;SEQ-01..SEQ-20  Sequence&lt;br/&gt;STD-01..STD-05  State machines&lt;br/&gt;ACT-01..ACT-04  Activity&lt;br/&gt;ARCH-01 Logical architecture&lt;br/&gt;VP1-LOG Logical viewpoint&lt;br/&gt;VP2-PROC Process/Concurrency viewpoint&lt;br/&gt;EVAL-01 / V2-01 evaluation (platform-neutral)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1e40af;fontSize=13;align=center;verticalAlign=middle;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="60" y="100" width="700" height="470" as="geometry" /></mxCell>
-<mxCell id="6" value="&lt;b&gt;PSM — Platform Specific Model (PROPOSAL products only)&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;DCD-01  Design Class Diagram&lt;br/&gt;&amp;nbsp;&amp;nbsp;(design signatures / framework types)&lt;br/&gt;ERD-01  Physical ERD&lt;br/&gt;&amp;nbsp;&amp;nbsp;(tables, FKs, constraints)&lt;br/&gt;VP3-DEP  Deployment viewpoint&lt;br/&gt;&amp;nbsp;&amp;nbsp;(PROPOSAL: React + TypeScript client,&lt;br/&gt;&amp;nbsp;&amp;nbsp;Spring Boot monolith, MySQL,&lt;br/&gt;&amp;nbsp;&amp;nbsp;persistent realtime socket channel)&lt;br/&gt;VP4-DATA  Data viewpoint&lt;br/&gt;&amp;nbsp;&amp;nbsp;(ADR-03 storage decision bound&lt;br/&gt;&amp;nbsp;&amp;nbsp;to the Persistence Store / object storage)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#b58900;fontSize=13;align=center;verticalAlign=middle;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="900" y="100" width="700" height="470" as="geometry" /></mxCell>
-<mxCell id="7" value="&lt;b&gt;No diagram appears in both groups.&lt;/b&gt;&lt;br/&gt;Product names (React, Spring Boot, MySQL, realtime socket library, CRDT library) appear ONLY in PSM, and only after the Item 9 ADR that freezes them (ADR-02 channel · ADR-05 framework/canvas · ADR-03 snapshot store).&lt;br/&gt;Phase A/B PIM diagrams use neutral names: Persistence Store, Real-time Transport Channel, Concurrent-State Synchronization, File/Object Storage." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#9a3412;fontSize=12;align=center;verticalAlign=middle;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="60" y="600" width="1540" height="170" as="geometry" /></mxCell>
-<mxCell id="8" value="&lt;b&gt;Register columns (final T3-13-PIMPSM table):&lt;/b&gt; Final diagram | Viewpoint (VP1/VP2/VP3/VP4 or n/a) | PIM/PSM group | Classification reason | May contain product names? — VP1-LOG and VP2-PROC are PIM; VP3-DEP and VP4-DATA are PSM; DCD-01/ERD-01 are PSM; every Phase A/B diagram above is PIM." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#374151;fontSize=12;align=center;verticalAlign=middle;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="60" y="790" width="1540" height="110" as="geometry" /></mxCell>
-<mxCell id="9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;" edge="1" parent="1" source="5" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;" edge="1" parent="1" source="6" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;fontFamily=Helvetica;" value="DICS — PIMPSM-01 PIM/PSM Grouping Register (Item 13)&lt;br&gt;Mọi biểu đồ final đúng MỘT nhóm. Tên sản phẩm chỉ ở PSM; PIM dùng tên trung lập." parent="1" vertex="1">
+          <mxGeometry x="40" y="16" width="1770" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontSize=14;fontStyle=1;align=left;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;PIM — platform-independent&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="60" y="110" width="860" height="700" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;UC-01 Use-Case&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="90" y="190" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;BP-01..05 (khái niệm)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="90" y="300" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;D2a-01 Context (sidecar trung lập)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="90" y="410" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;D2a-02 Boundary · D2a-03 Entity · D2a-04 Tree&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="90" y="520" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;CD-01..21 + SEQ + STD + ACT&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="90" y="630" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;T3-08-ARCH bản PIM đầu&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="90" y="740" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="10" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontSize=14;fontStyle=1;align=left;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;PSM — platform-specific (sau ADR)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="980" y="110" width="860" height="700" as="geometry" />
+        </mxCell>
+        <mxCell id="11" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;VP3-DEP (Spring/Node/MySQL/Flyway)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1010" y="190" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="12" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;ERD-01 vật lý (generated UNIQUE, index)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1010" y="300" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="13" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;DCD-01 Group C runtime signatures&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1010" y="410" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="14" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;PSM spec sidecar (ADR-07 Hocuspocus|y-websocket)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1010" y="520" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="15" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;Báo cáo metrics/load/fault §11.2–11.4&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1010" y="630" width="800" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="16" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;" value="Khái niệm live document/single-writer/serverSeq/khóa-theo-Diagram được phép ở PIM như cơ chế trung lập; tên class runtime gắn framework (FlushScheduler…) chỉ nằm trong DCD-01/PSM spec (§8.2/§8.5), không lên biểu đồ Phase A/B." parent="1" vertex="1">
+          <mxGeometry x="40" y="850" width="1770" height="80" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -1,27 +1,84 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
-  <diagram name="ERD-01 Physical ERD" id="erd01">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1300" math="0" shadow="0">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-16T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
+  <diagram id="ERD-01 Physical ERD" name="ERD-01 Physical ERD">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1980" pageHeight="1300" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="DICS - ERD-01 Physical Data Model (Item 9, Master 13.7) - FKs shown" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="1500" height="30" as="geometry" /></mxCell>
-        <mxCell id="3" value="&lt;b&gt;User&lt;/b&gt;&lt;br&gt;userId (PK)&lt;br&gt;fullName&lt;br&gt;email UNIQUE&lt;br&gt;passwordHash&lt;br&gt;createdAt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="40" y="80" width="300" height="160" as="geometry" /></mxCell>
-        <mxCell id="4" value="&lt;b&gt;Diagram (center)&lt;/b&gt;&lt;br&gt;diagramId (PK)&lt;br&gt;ownerId (FK -&gt; User, NOT NULL)&lt;br&gt;name&lt;br&gt;description&lt;br&gt;diagramType&lt;br&gt;content JSON&lt;br&gt;currentVersionId (FK -&gt; DiagramVersion, NULLABLE)&lt;br&gt;createdAt&lt;br&gt;updatedAt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673a6;strokeColor=#000000;fontColor=#ffffff;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="600" y="80" width="380" height="260" as="geometry" /></mxCell>
-        <mxCell id="5" value="&lt;b&gt;DiagramVersion&lt;/b&gt;&lt;br&gt;versionId (PK)&lt;br&gt;diagramId (FK -&gt; Diagram, NOT NULL)&lt;br&gt;versionNumber&lt;br&gt;snapshot JSON&lt;br&gt;createdBy (FK -&gt; User)&lt;br&gt;description&lt;br&gt;createdAt&lt;br&gt;UNIQUE(diagramId, versionNumber)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="1240" y="80" width="380" height="240" as="geometry" /></mxCell>
-        <mxCell id="6" value="&lt;b&gt;DiagramSession&lt;/b&gt;&lt;br&gt;sessionId (PK)&lt;br&gt;diagramId (FK -&gt; Diagram)&lt;br&gt;status&lt;br&gt;startedAt&lt;br&gt;endedAt NULLABLE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="600" y="430" width="340" height="180" as="geometry" /></mxCell>
-        <mxCell id="7" value="&lt;b&gt;SessionParticipant&lt;/b&gt;&lt;br&gt;participantId (PK)&lt;br&gt;sessionId (FK -&gt; DiagramSession)&lt;br&gt;userId (FK -&gt; User)&lt;br&gt;role&lt;br&gt;joinedAt&lt;br&gt;leftAt NULLABLE&lt;br&gt;connectionStatus" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="1030" y="430" width="340" height="210" as="geometry" /></mxCell>
-        <mxCell id="8" value="&lt;b&gt;DiagramAccess&lt;/b&gt;&lt;br&gt;accessId (PK)&lt;br&gt;diagramId (FK -&gt; Diagram)&lt;br&gt;userId (FK -&gt; User)&lt;br&gt;permission&lt;br&gt;grantedAt&lt;br&gt;UNIQUE(diagramId, userId)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="1460" y="430" width="340" height="190" as="geometry" /></mxCell>
-        <mxCell id="9" value="Constraint notes:&lt;br&gt;- Exactly one Owner per Diagram: ownerId NOT NULL (BR-01); Owner has NO DiagramAccess row.&lt;br&gt;- versionNumber UNIQUE within one Diagram: UNIQUE(diagramId, versionNumber).&lt;br&gt;- Restoring NEVER UPDATEs old DiagramVersion rows; it INSERTs a new row (BR-11/18). History preserved.&lt;br&gt;- ON DELETE for Diagram children: cascade per CD-16 decision (DiagramVersion, DiagramSession, DiagramAccess rows belong to exactly one Diagram).&lt;br&gt;- currentVersionId is nullable before the first snapshot; points to the latest DiagramVersion of the same Diagram." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1"><mxGeometry x="40" y="720" width="1760" height="170" as="geometry" /></mxCell>
-        <mxCell id="20" value="1 owns 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="3" target="4"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="21" value="1 has 0..*  [UNIQUE(diagramId, versionNumber)]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="22" value="1 has 0..1 active session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="6"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="23" value="1 has 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="6" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="24" value="1 has 0..*  [UNIQUE(diagramId, userId)]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="8"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="25" value="1 participates 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="3" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="26" value="1 granted 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="3" target="8"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="27" value="1 creates 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="3" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="28" value="currentVersionId FK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;fontFamily=Helvetica;" value="DICS — ERD-01 Physical Data Model (Item 9, Master §13.7/§12.5)&lt;br&gt;6 bảng; cột/generated-UNIQUE/index v1.2. MigrationFlyway: dedupe ACTIVE trước khi thêm UNIQUE. Nguồn: Master §5.x + §12.5." parent="1" vertex="1">
+          <mxGeometry x="40" y="16" width="1900" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;b&gt;users&lt;/b&gt;&lt;br/&gt;&lt;b&gt;user_id PK&lt;/b&gt;&lt;br/&gt;full_name&lt;br/&gt;email &lt;b&gt;UNIQUE&lt;/b&gt; NOT NULL&lt;br/&gt;password_hash&lt;br/&gt;created_at" parent="1" vertex="1">
+          <mxGeometry x="40" y="120" width="300" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9673a6;strokeColor=#000000;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#ffffff;" value="&lt;b&gt;diagrams ★ center&lt;/b&gt;&lt;br/&gt;&lt;b&gt;diagram_id PK&lt;/b&gt;&lt;br/&gt;owner_id FK→users NOT NULL&lt;br/&gt;name&lt;br/&gt;description&lt;br/&gt;diagram_type&lt;br/&gt;content TEXT/JSON (flushed)&lt;br/&gt;current_version_id FK→diagram_versions NULL&lt;br/&gt;server_seq BIGINT (authoritative)&lt;br/&gt;last_flushed_seq&lt;br/&gt;flushed_at&lt;br/&gt;object_version @Version&lt;br/&gt;created_at · updated_at&lt;br/&gt;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;INDEX(owner_id, updated_at)&lt;/b&gt;&lt;/font&gt;" parent="1" vertex="1">
+          <mxGeometry x="620" y="110" width="380" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;b&gt;diagram_versions&lt;/b&gt;&lt;br/&gt;&lt;b&gt;version_id PK&lt;/b&gt;&lt;br/&gt;diagram_id FK NOT NULL&lt;br/&gt;version_number NOT NULL&lt;br/&gt;snapshot TEXT/JSON&lt;br/&gt;created_by FK→users NOT NULL&lt;br/&gt;description&lt;br/&gt;session_id FK NULL · server_seq&lt;br/&gt;source MANUAL|FINAL_FLUSH|RESTORE&lt;br/&gt;created_at&lt;br/&gt;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;UNIQUE(diagram_id, version_number)&lt;/b&gt;&lt;/font&gt;" parent="1" vertex="1">
+          <mxGeometry x="1280" y="110" width="400" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;b&gt;diagram_sessions&lt;/b&gt;&lt;br/&gt;&lt;b&gt;session_id PK&lt;/b&gt;&lt;br/&gt;diagram_id FK NOT NULL&lt;br/&gt;status ACTIVE|ENDED&lt;br/&gt;started_at · ended_at NULL&lt;br/&gt;last_active_at (grace)&lt;br/&gt;temp_snapshot TEXT NULL&lt;br/&gt;last_snapshot_at · last_snapshot_seq&lt;br/&gt;flushed_seq · flushed_at&lt;br/&gt;active_diagram_id GENERATED ALWAYS AS (CASE WHEN status='ACTIVE' THEN diagram_id END) STORED&lt;br/&gt;final_flush_session_id GENERATED (UNIQUE)&lt;br/&gt;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;UNIQUE(active_diagram_id) · IDX(diagram_id,status) · IDX(status,last_active_at)&lt;/b&gt;&lt;/font&gt;" parent="1" vertex="1">
+          <mxGeometry x="620" y="520" width="480" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;b&gt;session_participants&lt;/b&gt;&lt;br/&gt;&lt;b&gt;participant_id PK&lt;/b&gt;&lt;br/&gt;session_id FK NOT NULL&lt;br/&gt;user_id FK NOT NULL&lt;br/&gt;role (snapshot DEC-09)&lt;br/&gt;joined_at · left_at NULL&lt;br/&gt;connection_status&lt;br/&gt;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;IDX(session_id,user_id) · IDX(session_id,left_at) · IDX(user_id,joined_at)&lt;/b&gt;&lt;/font&gt;" parent="1" vertex="1">
+          <mxGeometry x="1180" y="560" width="360" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" value="&lt;b&gt;diagram_access&lt;/b&gt;&lt;br/&gt;&lt;b&gt;access_id PK&lt;/b&gt;&lt;br/&gt;diagram_id FK NOT NULL&lt;br/&gt;user_id FK NOT NULL&lt;br/&gt;permission VIEWER|EDITOR&lt;br/&gt;granted_at&lt;br/&gt;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;UNIQUE(diagram_id,user_id) · IDX(user_id,diagram_id)&lt;/b&gt;&lt;/font&gt;" parent="1" vertex="1">
+          <mxGeometry x="1620" y="560" width="330" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 owns 0..*" parent="1" edge="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 has 0..*" parent="1" edge="1" source="4" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 has 0..*" parent="1" edge="1" source="4" target="6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 contains 0..*" parent="1" edge="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 participates 0..*" parent="1" edge="1" source="3" target="7">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 grants 0..*" parent="1" edge="1" source="4" target="8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 receives 0..*" parent="1" edge="1" source="3" target="8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="1 creates 0..*" parent="1" edge="1" source="3" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="current_version_id 0..1" parent="1" edge="1" source="5" target="4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=none;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#ffffff;" value="session_id 0..1 (FINAL_FLUSH)" parent="1" edge="1" source="6" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b&gt;Migration bắt buộc theo thứ tự:&lt;/b&gt; ① dedupe mọi diagram_id có &amp;gt;1 session ACTIVE (giữ 1 dòng chuẩn theo tiêu chí ghi trong migration) ② mới thêm cột generated active_diagram_id + UNIQUE(active_diagram_id) &amp;nbsp;③ final_flush_session_id UNIQUE chống trùng FINAL_FLUSH.&lt;br/&gt;Tuyên bố: &lt;b&gt;ddl-auto không tự sinh/sửa&lt;/b&gt; các cột generated/UNIQUE này (Flyway chính là nguồn DDL). LiveDocument/ring-buffer/membership-cache là RAM runtime — KHÔNG có bảng riêng (op-log chỉ qua đề xuất thực thể thứ 7 §14.20)." parent="1" vertex="1">
+          <mxGeometry x="40" y="1080" width="1900" height="96" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

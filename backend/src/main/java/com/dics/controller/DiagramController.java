@@ -64,13 +64,18 @@ public class DiagramController {
         return ApiResponse.ok(diagramStorageService.renameDiagram(userId, diagramId, req));
     }
 
-    /** AutoSave endpoint: persists Diagram.content, never creates a DiagramVersion (BR-17). */
+    /**
+     * Whole-document checkpoint ONLY (BR-17/24): requires expectedVersion +
+     * expectedServerSeq, forbidden while a session is ACTIVE (409 otherwise).
+     * Realtime edits never use this path; they go through Yjs/sidecar + FlushScheduler.
+     */
     @PutMapping("/{diagramId}/content")
     public ApiResponse<DiagramDtos.DiagramDetailDto> saveContent(
             @AuthenticationPrincipal String userId,
             @PathVariable String diagramId,
             @Valid @RequestBody DiagramDtos.SaveContentRequest req) {
-        return ApiResponse.ok(autoSaveService.autoSave(userId, diagramId, req.content()));
+        return ApiResponse.ok(autoSaveService.autoSaveChecked(userId, diagramId, req.content(),
+                req.expectedVersion(), req.expectedServerSeq()));
     }
 
     @PostMapping("/import")

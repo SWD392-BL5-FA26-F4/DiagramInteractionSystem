@@ -35,6 +35,10 @@ public class DiagramStorageService {
     private final SessionParticipantRepository sessionParticipantRepository;
     private final PermissionChecker permissionChecker;
     private final DiagramTypeRegistry diagramTypeRegistry;
+    private final LiveDocumentStore liveDocumentStore;
+    private final FlushScheduler flushScheduler;
+    private final SessionGraceSweeper sessionGraceSweeper;
+    private final MembershipCache membershipCache;
 
     public DiagramStorageService(DiagramRepository diagramRepository,
                                  DiagramAccessRepository diagramAccessRepository,
@@ -42,7 +46,11 @@ public class DiagramStorageService {
                                  DiagramSessionRepository diagramSessionRepository,
                                  SessionParticipantRepository sessionParticipantRepository,
                                  PermissionChecker permissionChecker,
-                                 DiagramTypeRegistry diagramTypeRegistry) {
+                                 DiagramTypeRegistry diagramTypeRegistry,
+                                 LiveDocumentStore liveDocumentStore,
+                                 FlushScheduler flushScheduler,
+                                 SessionGraceSweeper sessionGraceSweeper,
+                                 MembershipCache membershipCache) {
         this.diagramRepository = diagramRepository;
         this.diagramAccessRepository = diagramAccessRepository;
         this.diagramVersionRepository = diagramVersionRepository;
@@ -50,6 +58,10 @@ public class DiagramStorageService {
         this.sessionParticipantRepository = sessionParticipantRepository;
         this.permissionChecker = permissionChecker;
         this.diagramTypeRegistry = diagramTypeRegistry;
+        this.liveDocumentStore = liveDocumentStore;
+        this.flushScheduler = flushScheduler;
+        this.sessionGraceSweeper = sessionGraceSweeper;
+        this.membershipCache = membershipCache;
     }
 
     @Transactional
@@ -126,19 +138,50 @@ public class DiagramStorageService {
     }
 
     /**
-     * Persist current content (AutoSave target, BR-17). Validates schema/type rules,
-     * then updates {@code Diagram.content} only — no DiagramVersion is created.
+     * Whole-document checkpoint (master §7.4, BR-24): FORBIDDEN while a session is
+     * ACTIVE (the RAM LiveDocument is the truth; sidecar/Yjs ops own writes then).
+     * When allowed (cold path), it MUST carry expectedVersion + expectedServerSeq;
+     * any mismatch -> 409 so a stale whole-doc writer can never clobber newer state.
+     * Delegates to {@link FlushScheduler} so there is still exactly one DB writer.
      */
     @Transactional
     public DiagramDtos.DiagramDetailDto saveContent(String userId, String diagramId, String content) {
+        return saveContentChecked(userId, diagramId, content, null, null);
+    }
+
+    @Transactional
+    public DiagramDtos.DiagramDetailDto saveContentChecked(String userId, String diagramId, String content,
+                                                           Long expectedVersion, Long expectedServerSeq) {
         Diagram diagram = requireDiagram(diagramId);
         permissionChecker.assertCanEdit(userId, diagram); // Viewer rejected server-side, BR-08/09/19
         DiagramContentHelper.parseContent(content);
         diagramTypeRegistry.requireValidContent(diagram.getDiagramType(), content);
-        diagram.setContent(content);
-        diagram.touch();
-        diagramRepository.save(diagram);
-        return toDetail(userId, diagram);
+
+        boolean sessionActive = diagramSessionRepository
+                .findByDiagramIdAndStatus(diagramId, com.dics.entity.SessionStatus.ACTIVE).isPresent();
+        if (sessionActive) {
+            throw ApiException.conflict("Whole-document save is not allowed while a collaboration session is ACTIVE;"
+                    + " edits must go through the realtime ops path");
+        }
+        if (expectedVersion == null || expectedServerSeq == null) {
+            throw ApiException.conflict("Whole-document save requires expectedVersion and expectedServerSeq");
+        }
+        Long currentVersion = diagram.getObjectVersion() != null ? diagram.getObjectVersion() : 0L;
+        if (!expectedVersion.equals(currentVersion) || expectedServerSeq != diagram.getServerSeq()) {
+            throw ApiException.conflict("Stale whole-document save: expectedVersion/expectedServerSeq do not match"
+                    + " the current diagram state (reload and retry)");
+        }
+
+        // Apply through the RAM mirror + FlushScheduler (single writer), then return flushed state.
+        LiveDocument doc = liveDocumentStore.loadOrCreate(diagramId);
+        long nextSeq = doc.getServerSeq() + 1;
+        doc.applyAccepted(content, nextSeq, userId);
+        boolean flushed = flushScheduler.flushDiagram(diagramId);
+        if (!flushed) {
+            throw ApiException.conflict("Diagram content is being updated concurrently; reload and retry");
+        }
+        Diagram refreshed = requireDiagram(diagramId);
+        return toDetail(userId, refreshed);
     }
 
     @Transactional
@@ -182,6 +225,10 @@ public class DiagramStorageService {
     public void deleteDiagram(String userId, String diagramId) {
         Diagram diagram = requireDiagram(diagramId);
         permissionChecker.assertOwner(userId, diagram);
+        // Final-flush any live session + evict RAM mirror before rows disappear.
+        sessionGraceSweeper.forceFinalize(diagramId);
+        liveDocumentStore.evict(diagramId);
+        membershipCache.evictDiagram(diagramId);
         diagramVersionRepository.deleteByDiagramId(diagramId);
         for (var session : diagramSessionRepository.findByDiagramIdOrderByStartedAtDesc(diagramId)) {
             sessionParticipantRepository.deleteBySessionId(session.getId());

@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -14,7 +15,8 @@ import java.util.UUID;
 @Entity
 @Table(name = "diagram_accesses",
         uniqueConstraints = @UniqueConstraint(name = "uk_diagram_accesses_diagram_user",
-                columnNames = {"diagramId", "userId"}))
+                columnNames = {"diagramId", "userId"}),
+        indexes = @Index(name = "idx_accesses_user_diagram", columnList = "userId,diagramId"))
 public class DiagramAccess {
 
     @Id

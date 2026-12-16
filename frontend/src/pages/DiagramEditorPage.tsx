@@ -19,7 +19,6 @@ import {
   listVersions,
   restoreVersion,
   revokeAccess,
-  saveDiagramContent,
   updateDiagram,
   updateDiagramSettings,
 } from '../api/client'
@@ -33,65 +32,22 @@ import type {
   VersionSummary,
 } from '../api/client'
 import { FALLBACK_TYPES, SHAPE_META, shapeLabel } from '../editor/registry'
-import { newId, parseContent, serializeContent } from '../editor/types'
+import { newId, parseContent } from '../editor/types'
 import type { DiagramContent, DiagramObject } from '../editor/types'
 import { StompClient } from '../editor/stompClient'
+import { YjsCollabAdapter, flattenObject } from '../editor/yjsAdapter'
+import type { PresenceUser } from '../editor/yjsAdapter'
+import { createCursorStore } from '../editor/CursorOverlay'
+import type { CursorStore } from '../editor/CursorOverlay'
+import CursorOverlay from '../editor/CursorOverlay'
 import DiagramCanvas from '../editor/DiagramCanvas'
-import type { RemoteCursor as CanvasCursor } from '../editor/DiagramCanvas'
+import type { DragSession } from '../editor/DiagramCanvas'
 import { useAuthStore } from '../store/authStore'
 
 type Tab = 'inspector' | 'share' | 'versions' | 'people'
 
-interface RemoteCursorState extends CanvasCursor {
-  ts: number
-  clientId?: string
-}
-
-interface OpPayload {
-  opId: string
-  clientId: string
-  type: 'UPSERT_OBJECT' | 'DELETE_OBJECT' | 'MOVE_OBJECT'
-  objectId: string
-  object?: DiagramObject
-  x?: number
-  y?: number
-}
-
-function cloneObjects(objs: DiagramObject[]): DiagramObject[] {
-  return JSON.parse(JSON.stringify(objs)) as DiagramObject[]
-}
-
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
-
-function normalizeRemoteObject(raw: unknown): DiagramObject | null {
-  if (!isRecord(raw) || typeof raw.id !== 'string') return null
-  const style = isRecord(raw.style) ? raw.style : {}
-  return {
-    id: raw.id,
-    kind: typeof raw.kind === 'string' ? raw.kind : 'SHAPE',
-    shapeType: typeof raw.shapeType === 'string' ? raw.shapeType : 'RECTANGLE',
-    connectorKind: typeof raw.connectorKind === 'string' ? raw.connectorKind : null,
-    x: typeof raw.x === 'number' ? raw.x : 0,
-    y: typeof raw.y === 'number' ? raw.y : 0,
-    width: typeof raw.width === 'number' ? raw.width : 160,
-    height: typeof raw.height === 'number' ? raw.height : 80,
-    rotation: typeof raw.rotation === 'number' ? raw.rotation : 0,
-    text: typeof raw.text === 'string' ? raw.text : '',
-    style: {
-      fill: typeof style.fill === 'string' ? style.fill : '#ffffff',
-      stroke: typeof style.stroke === 'string' ? style.stroke : '#334155',
-      fontSize: typeof style.fontSize === 'number' ? style.fontSize : 14,
-    },
-    properties: isRecord(raw.properties)
-      ? (Object.fromEntries(
-          Object.entries(raw.properties).map(([k, v]) => [k, typeof v === 'string' ? v : String(v ?? '')]),
-        ) as Record<string, string>)
-      : undefined,
-    sourceId: typeof raw.sourceId === 'string' ? raw.sourceId : null,
-    targetId: typeof raw.targetId === 'string' ? raw.targetId : null,
-  }
 }
 
 function downloadBlob(blob: Blob, filename: string) {
@@ -101,6 +57,28 @@ function downloadBlob(blob: Blob, filename: string) {
   a.download = filename
   a.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function collabWsUrl(): string {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  const configured = (import.meta.env.VITE_COLLAB_URL as string | undefined) ?? ''
+  if (configured) return configured.replace(/\/$/, '')
+  return `${proto}//${window.location.host}/collab`
+}
+
+/** Diff two object versions into flattened field-patch entries (style.* flattened). */
+function diffFields(before: DiagramObject, after: DiagramObject): Record<string, unknown> {
+  const a = flattenObject(before)
+  const b = flattenObject(after)
+  const out: Record<string, unknown> = {}
+  const keys = new Set<string>([...a.keys(), ...b.keys()])
+  for (const k of keys) {
+    if (k === 'id') continue
+    const av = a.get(k)
+    const bv = b.get(k)
+    if (av !== bv) out[k] = bv === undefined ? null : bv
+  }
+  return out
 }
 
 export default function DiagramEditorPage() {
@@ -119,7 +97,7 @@ export default function DiagramEditorPage() {
   const [connectHint, setConnectHint] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('inspector')
   const [participants, setParticipants] = useState<Participant[]>([])
-  const [remoteCursors, setRemoteCursors] = useState<RemoteCursorState[]>([])
+  const [presenceUsers, setPresenceUsers] = useState<PresenceUser[]>([])
   const [types, setTypes] = useState<DiagramTypeDef[]>(FALLBACK_TYPES)
   const [historyCounts, setHistoryCounts] = useState<{ undo: number; redo: number }>({ undo: 0, redo: 0 })
   const [accessList, setAccessList] = useState<AccessEntry[]>([])
@@ -134,22 +112,21 @@ export default function DiagramEditorPage() {
   const [compareResult, setCompareResult] = useState<CompareResult | null>(null)
   const [previewContent, setPreviewContent] = useState<DiagramContent | null>(null)
   const [previewLabel, setPreviewLabel] = useState('')
-  const [stompConnected, setStompConnected] = useState(false)
+  const [liveConnected, setLiveConnected] = useState(false)
+  const [flushLag, setFlushLag] = useState<{ serverSeq: number; lastFlushedSeq: number }>({ serverSeq: 0, lastFlushedSeq: 0 })
 
-  const clientId = useMemo(() => newId(), [])
   const contentRef = useRef<DiagramContent>(content)
   const detailRef = useRef<DiagramDetail | null>(null)
   const meRef = useRef<string | null>(meId)
+  const adapterRef = useRef<YjsCollabAdapter | null>(null)
   const stompRef = useRef<StompClient | null>(null)
-  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const historyRef = useRef<{ undo: DiagramObject[][]; redo: DiagramObject[][] }>({ undo: [], redo: [] })
-  const sentOpIdsRef = useRef<Set<string>>(new Set())
   const addCounterRef = useRef(0)
   const svgRef = useRef<SVGSVGElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const cursorThrottleRef = useRef(0)
-  const remoteCursorMapRef = useRef<Map<string, RemoteCursorState>>(new Map())
   const pendingSourceRef = useRef<string | null>(null)
+  const dragSessionRef = useRef<DragSession | null>(null)
+  const cursorStoreRef = useRef<CursorStore>(createCursorStore())
+  const rafScheduledRef = useRef(false)
 
   useEffect(() => {
     meRef.current = meId
@@ -178,89 +155,25 @@ export default function DiagramEditorPage() {
     [content.objects, selectedId],
   )
 
-  // --- core state helpers ---
   function updateContent(next: DiagramContent) {
     contentRef.current = next
     setContent(next)
   }
 
   function bumpHistory() {
-    setHistoryCounts({ undo: historyRef.current.undo.length, redo: historyRef.current.redo.length })
+    const a = adapterRef.current
+    setHistoryCounts({ undo: a?.canUndo() ? 1 : 0, redo: a?.canRedo() ? 1 : 0 })
   }
 
-  function pushHistoryPrev() {
-    historyRef.current.undo.push(cloneObjects(contentRef.current.objects))
-    if (historyRef.current.undo.length > 50) historyRef.current.undo.shift()
-    historyRef.current.redo = []
-    bumpHistory()
-  }
-
-  function scheduleAutosave() {
-    if (!diagramId) return
-    if (autosaveTimer.current) clearTimeout(autosaveTimer.current)
-    autosaveTimer.current = setTimeout(() => {
-      setSaveStatus('Saving...')
-      saveDiagramContent(diagramId, serializeContent(contentRef.current))
-        .then((saved) => {
-          setDetail(saved)
-          setSaveStatus(`Saved ${new Date().toLocaleTimeString()}`)
-        })
-        .catch((err) => {
-          setSaveStatus('Error saving')
-          setErrorBanner(apiErrorMessage(err, 'Failed to save diagram'))
-        })
-    }, 900)
-  }
-
-  function sendOp(type: OpPayload['type'], objectId: string, object?: DiagramObject, x?: number, y?: number) {
-    if (!diagramId) return
-    const op: OpPayload = { opId: newId(), clientId, type, objectId }
-    if (object) op.object = object
-    if (x !== undefined) op.x = x
-    if (y !== undefined) op.y = y
-    sentOpIdsRef.current.add(op.opId)
-    if (sentOpIdsRef.current.size > 500) {
-      const first = sentOpIdsRef.current.values().next().value as string | undefined
-      if (first) sentOpIdsRef.current.delete(first)
-    }
-    const client = stompRef.current
-    if (client?.isConnected()) client.send(`/app/diagrams/${diagramId}/ops`, op)
-  }
-
-  function sendDiff(prev: DiagramObject[], next: DiagramObject[]) {
-    const prevById = new Map(prev.map((o) => [o.id, o]))
-    const nextIds = new Set(next.map((o) => o.id))
-    for (const o of next) {
-      const before = prevById.get(o.id)
-      if (!before || JSON.stringify(before) !== JSON.stringify(o)) sendOp('UPSERT_OBJECT', o.id, o)
-    }
-    for (const o of prev) {
-      if (!nextIds.has(o.id)) sendOp('DELETE_OBJECT', o.id)
-    }
-  }
-
-  /** Local commit: history + state + autosave + ops diff. */
-  function commitObjects(nextObjects: DiagramObject[]) {
-    const prev = contentRef.current.objects
-    pushHistoryPrev()
-    updateContent({ ...contentRef.current, objects: nextObjects })
-    scheduleAutosave()
-    sendDiff(prev, nextObjects)
-  }
-
-  function commitContent(next: DiagramContent) {
-    const prev = contentRef.current.objects
-    pushHistoryPrev()
-    updateContent(next)
-    scheduleAutosave()
-    sendDiff(prev, next.objects)
-  }
-
-  /** Live (drag/inspector) update without history; autosave + op optional. */
-  function liveUpdate(nextObjects: DiagramObject[], opts?: { autosave?: boolean; sendUpsert?: DiagramObject }) {
-    updateContent({ ...contentRef.current, objects: nextObjects })
-    if (opts?.autosave) scheduleAutosave()
-    if (opts?.sendUpsert) sendOp('UPSERT_OBJECT', opts.sendUpsert.id, opts.sendUpsert)
+  /** Schedule a content projection update coalesced to the next animation frame. */
+  function scheduleContentUpdate(next: DiagramContent) {
+    contentRef.current = next
+    if (rafScheduledRef.current) return
+    rafScheduledRef.current = true
+    requestAnimationFrame(() => {
+      rafScheduledRef.current = false
+      setContent(contentRef.current)
+    })
   }
 
   // --- load diagram ---
@@ -275,6 +188,7 @@ export default function DiagramEditorPage() {
         setDetail(d)
         setNameInput(d.name)
         updateContent(parseContent(d.content, d.diagramType))
+        setFlushLag({ serverSeq: d.serverSeq ?? 0, lastFlushedSeq: d.lastFlushedSeq ?? 0 })
         setLoading(false)
         if (d.myRole !== 'VIEWER') {
           listVersions(diagramId)
@@ -287,7 +201,7 @@ export default function DiagramEditorPage() {
               }
             })
             .catch(() => {
-              /* versions forbidden / unavailable - note shown via role */
+              /* versions forbidden / unavailable */
             })
         }
         if (d.isOwner || d.myRole === 'OWNER') {
@@ -322,127 +236,93 @@ export default function DiagramEditorPage() {
       .catch((err) => setErrorBanner(apiErrorMessage(err, 'Failed to load access list')))
   }, [tab, diagramId, isOwner])
 
-  // prune remote cursors older than 4s
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      const now = Date.now()
-      let changed = false
-      remoteCursorMapRef.current.forEach((c, k) => {
-        if (now - c.ts > 4000) {
-          remoteCursorMapRef.current.delete(k)
-          changed = true
-        }
-      })
-      if (changed) setRemoteCursors(Array.from(remoteCursorMapRef.current.values()))
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [])
-
-  // --- realtime collaboration ---
+  // --- realtime: Yjs sidecar (primary) + STOMP /system (flush/status fallback) ---
   useEffect(() => {
     if (!diagramId || !detail) return
     let cancelled = false
-    let client: StompClient | null = null
+    const fallbackType = detail.diagramType ?? ''
+    const me = meRef.current
+    const myName = currentUser?.fullName ?? null
 
-    const applyRemoteObject = (raw: unknown) => {
-      const obj = normalizeRemoteObject(raw)
-      if (!obj) return
-      const objs = contentRef.current.objects
-      const idx = objs.findIndex((o) => o.id === obj.id)
-      const next = idx >= 0 ? objs.map((o) => (o.id === obj.id ? obj : o)) : [...objs, obj]
-      updateContent({ ...contentRef.current, objects: next })
-    }
-
-    const handleOps = (body: string) => {
-      let parsed: unknown
-      try {
-        parsed = JSON.parse(body)
-      } catch {
-        return
-      }
-      if (!isRecord(parsed)) return
-      const sender = typeof parsed.senderUserId === 'string' ? parsed.senderUserId : null
-      const opId = typeof parsed.opId === 'string' ? parsed.opId : null
-      if (opId && sentOpIdsRef.current.has(opId)) return
-      if (sender && meRef.current && sender === meRef.current) return
-      const type = typeof parsed.type === 'string' ? parsed.type : ''
-      if (type === 'UPSERT_OBJECT') {
-        applyRemoteObject(parsed.object)
-      } else if (type === 'DELETE_OBJECT') {
-        const oid = typeof parsed.objectId === 'string' ? parsed.objectId : null
-        if (oid) {
-          updateContent({
-            ...contentRef.current,
-            objects: contentRef.current.objects.filter((o) => o.id !== oid),
-          })
+    const adapter = new YjsCollabAdapter(diagramId, fallbackType, {
+      onContent: (next) => {
+        if (cancelled) return
+        scheduleContentUpdate(next)
+        bumpHistory()
+      },
+      onServerSeq: (serverSeq, lastFlushed) => {
+        if (cancelled) return
+        setFlushLag({ serverSeq, lastFlushedSeq: lastFlushed })
+      },
+      onPresence: (users) => {
+        if (cancelled) return
+        setPresenceUsers(users)
+      },
+      onCursor: (c) => {
+        if (me && c.userId === me) return
+        cursorStoreRef.current.cursors.set(c.userId, c)
+      },
+      onDragGhost: (d) => {
+        if (me && d.userId === me) return
+        cursorStoreRef.current.drags.set(d.userId, d)
+      },
+      onDragCancelled: (objectId) => {
+        const session = dragSessionRef.current
+        if (session && session.objectId === objectId) {
+          session.cancelled = true
+          dragSessionRef.current = null
         }
-      } else if (type === 'MOVE_OBJECT') {
-        const oid = typeof parsed.objectId === 'string' ? parsed.objectId : null
-        const objRaw = parsed.object
-        if (oid && isRecord(objRaw)) {
-          applyRemoteObject(objRaw)
-        } else if (oid && typeof parsed.x === 'number' && typeof parsed.y === 'number') {
-          updateContent({
-            ...contentRef.current,
-            objects: contentRef.current.objects.map((o) =>
-              o.id === oid ? { ...o, x: parsed.x as number, y: parsed.y as number } : o,
-            ),
-          })
+      },
+      onDragRebase: (objectId, x, y) => {
+        const session = dragSessionRef.current
+        if (session && session.objectId === objectId && !session.cancelled) {
+          session.originX = x
+          session.originY = y
         }
-      }
-    }
+      },
+      onStatus: (status) => {
+        if (!cancelled) setLiveConnected(status === 'connected')
+      },
+    })
+    adapterRef.current = adapter
+    // Cold paint from REST content; sidecar sync reconciles immediately after.
+    adapter.seedFromContentJson(detail.content ?? '')
+    void joinSession(diagramId)
+      .then((joined) => {
+        if (cancelled) return
+        setFlushLag((cur) => ({
+          serverSeq: Math.max(cur.serverSeq, joined.serverSeq ?? 0),
+          lastFlushedSeq: Math.max(cur.lastFlushedSeq, joined.lastFlushedSeq ?? 0),
+        }))
+      })
+      .catch(() => {
+        /* best effort: sidecar authz is the hard gate */
+      })
+    adapter.setPresence(me ?? '', myName, myRole || detail.myRole)
+    adapter.connect(collabWsUrl(), getToken())
 
-    const handlePresence = (body: string) => {
+    // STOMP stays for flush/status + access-revoked + STOMP-fallback restore.
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const stomp = new StompClient(`${protocol}//${window.location.host}/ws`, getToken())
+    stompRef.current = stomp
+    stomp.subscribe(`/topic/diagrams/${diagramId}/system`, (m) => {
       try {
-        const parsed: unknown = JSON.parse(body)
-        const list = Array.isArray(parsed)
-          ? parsed
-          : isRecord(parsed) && Array.isArray(parsed.participants)
-            ? parsed.participants
-            : null
-        if (list) setParticipants(list as Participant[])
-      } catch {
-        /* ignore malformed presence */
-      }
-    }
-
-    const handleCursors = (body: string) => {
-      try {
-        const parsed: unknown = JSON.parse(body)
+        const parsed: unknown = JSON.parse(m.body)
         if (!isRecord(parsed)) return
-        const userId = typeof parsed.userId === 'string' ? parsed.userId : null
-        const cid = typeof parsed.clientId === 'string' ? parsed.clientId : null
-        if (!userId || cid === clientId) return
-        if (meRef.current && userId === meRef.current) return
-        if (typeof parsed.x !== 'number' || typeof parsed.y !== 'number') return
-        const entry: RemoteCursorState = {
-          userId,
-          name: typeof parsed.name === 'string' ? parsed.name : undefined,
-          x: parsed.x,
-          y: parsed.y,
-          clientId: cid ?? undefined,
-          ts: Date.now(),
-        }
-        remoteCursorMapRef.current.set(userId, entry)
-        setRemoteCursors(Array.from(remoteCursorMapRef.current.values()))
-      } catch {
-        /* ignore */
-      }
-    }
-
-    const handleSystem = (body: string) => {
-      try {
-        const parsed: unknown = JSON.parse(body)
-        if (!isRecord(parsed)) return
-        if (parsed.type === 'STATE_RESTORED' && typeof parsed.content === 'string') {
-          updateContent(parseContent(parsed.content, detailRef.current?.diagramType ?? ''))
+        if (parsed.type === 'FLUSHED' && typeof parsed.serverSeq === 'number') {
+          const flushed = typeof parsed.lastFlushedSeq === 'number' ? (parsed.lastFlushedSeq as number) : 0
+          setFlushLag({ serverSeq: parsed.serverSeq as number, lastFlushedSeq: flushed })
+          setSaveStatus(`Saved ${new Date().toLocaleTimeString()}`)
+        } else if (parsed.type === 'STATE_RESTORED' && typeof parsed.content === 'string') {
+          // Sidecar restore normally arrives via Yjs; this is the STOMP fallback.
+          scheduleContentUpdate(parseContent(parsed.content as string, fallbackType))
         } else if (parsed.type === 'ACCESS_REVOKED') {
           const uid = typeof parsed.userId === 'string' ? parsed.userId : null
-          if (uid && meRef.current && uid === meRef.current) {
-            setErrorBanner('Your access to this diagram was revoked.')
-          } else {
-            setErrorBanner('A collaborator’s access was revoked.')
-          }
+          setErrorBanner(
+            uid && me && uid === me
+              ? 'Your access to this diagram was revoked.'
+              : 'A collaborator’s access was revoked.',
+          )
         } else if (parsed.type === 'ERROR') {
           const msg = typeof parsed.message === 'string' ? parsed.message : 'Realtime error'
           setErrorBanner(msg)
@@ -450,47 +330,31 @@ export default function DiagramEditorPage() {
       } catch {
         /* ignore */
       }
-    }
-
-    const start = async () => {
+    })
+    stomp.subscribe(`/topic/diagrams/${diagramId}/presence`, (m) => {
       try {
-        await joinSession(diagramId)
+        const parsed: unknown = JSON.parse(m.body)
+        const list = Array.isArray(parsed)
+          ? parsed
+          : isRecord(parsed) && Array.isArray(parsed.participants)
+            ? parsed.participants
+            : null
+        if (list) setParticipants(list as Participant[])
       } catch {
-        /* best effort */
+        /* ignore */
       }
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-      const wsUrl = `${protocol}//${window.location.host}/ws`
-      client = new StompClient(wsUrl, getToken())
-      stompRef.current = client
-      client.subscribe(`/topic/diagrams/${diagramId}/ops`, (m) => handleOps(m.body))
-      client.subscribe(`/topic/diagrams/${diagramId}/presence`, (m) => handlePresence(m.body))
-      client.subscribe(`/topic/diagrams/${diagramId}/cursors`, (m) => handleCursors(m.body))
-      client.subscribe(`/topic/diagrams/${diagramId}/system`, (m) => handleSystem(m.body))
-      client.onDisconnect = () => {
-        if (!cancelled) setStompConnected(false)
-      }
-      try {
-        await client.connect()
-        if (cancelled) return
-        setStompConnected(true)
-        client.send(`/app/diagrams/${diagramId}/join`, { clientId })
-      } catch {
-        if (!cancelled) setStompConnected(false)
-      }
-    }
-    void start()
+    })
+    void stomp.connect().catch(() => undefined)
 
     return () => {
       cancelled = true
-      if (autosaveTimer.current) clearTimeout(autosaveTimer.current)
-      const c = client ?? stompRef.current
-      if (c) {
-        try {
-          if (c.isConnected()) c.send(`/app/diagrams/${diagramId}/leave`, { clientId })
-        } catch {
-          /* ignore */
-        }
-        c.disconnect()
+      adapter.clearHistory()
+      adapter.close()
+      if (adapterRef.current === adapter) adapterRef.current = null
+      try {
+        stomp.disconnect()
+      } catch {
+        /* ignore */
       }
       stompRef.current = null
       void leaveSession(diagramId).catch(() => undefined)
@@ -498,40 +362,50 @@ export default function DiagramEditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [diagramId, detail ? detail.diagramId : null])
 
-  // --- local object handlers ---
+  // --- local object handlers (field-minimized via adapter) ---
   function handleObjectChange(obj: DiagramObject) {
-    const prev = contentRef.current.objects
-    const before = prev.find((o) => o.id === obj.id)
-    if (before && JSON.stringify(before) === JSON.stringify(obj)) return
-    const next = prev.map((o) => (o.id === obj.id ? obj : o))
-    pushHistoryPrev()
-    updateContent({ ...contentRef.current, objects: next })
-    scheduleAutosave()
-    // Drag/resize ends are moves when size unchanged; upsert covers both safely:
-    // send MOVE_OBJECT for position-only changes, UPSERT otherwise.
-    if (before && before.width === obj.width && before.height === obj.height) {
-      sendOp('MOVE_OBJECT', obj.id, obj, obj.x, obj.y)
-    } else {
-      sendOp('UPSERT_OBJECT', obj.id, obj)
+    const adapter = adapterRef.current
+    const before = contentRef.current.objects.find((o) => o.id === obj.id)
+    if (!before || !adapter) {
+      // Not yet synced / unknown object: still update local projection.
+      const next = contentRef.current.objects.map((o) => (o.id === obj.id ? obj : o))
+      updateContent({ ...contentRef.current, objects: next })
+      return
     }
+    const fields = diffFields(before, obj)
+    // MOVE-only fast path keeps the op exactly {x,y} (BR-26).
+    const keys = Object.keys(fields)
+    if (keys.length === 0) return
+    if (keys.every((k) => k === 'x' || k === 'y')) {
+      adapter.moveObject(obj.id, obj.x, obj.y)
+    } else {
+      adapter.patchObject(obj.id, fields)
+    }
+    bumpHistory()
   }
 
   function handleObjectDragMove(obj: DiagramObject) {
+    // Local ghost only: update projection without committing a sequenced op.
     const next = contentRef.current.objects.map((o) => (o.id === obj.id ? obj : o))
     updateContent({ ...contentRef.current, objects: next })
   }
 
+  function handleDragStart(obj: DiagramObject) {
+    adapterRef.current?.beginDrag(obj.id)
+  }
+
+  function handleDragGhost(obj: DiagramObject) {
+    adapterRef.current?.streamDragGhost(obj.id, obj.x, obj.y)
+  }
+
+  function handleDragEnd(obj: DiagramObject) {
+    // Commit happens in handleObjectChange (single sequenced MOVE); just stop ghosting.
+    adapterRef.current?.cancelDrag()
+    void obj
+  }
+
   function handleCursorMove(pos: { x: number; y: number }) {
-    if (!diagramId || !stompRef.current?.isConnected()) return
-    const now = Date.now()
-    if (now - cursorThrottleRef.current < 80) return
-    cursorThrottleRef.current = now
-    stompRef.current.send(`/app/diagrams/${diagramId}/cursor`, {
-      clientId,
-      userId: meRef.current,
-      x: pos.x,
-      y: pos.y,
-    })
+    adapterRef.current?.streamCursor(pos.x, pos.y)
   }
 
   function handleConnectPick(id: string) {
@@ -564,7 +438,8 @@ export default function DiagramEditorPage() {
       sourceId,
       targetId: tgt ? tgt.id : id,
     }
-    commitObjects([...objs, connector])
+    adapterRef.current?.createObject(connector)
+    bumpHistory()
     setConnectMode(false)
     setConnectHint(null)
     setSelectedId(connector.id)
@@ -599,13 +474,15 @@ export default function DiagramEditorPage() {
       sourceId: null,
       targetId: null,
     }
-    commitObjects([...contentRef.current.objects, obj])
+    adapterRef.current?.createObject(obj)
+    bumpHistory()
     setSelectedId(obj.id)
   }
 
   function deleteSelected() {
     if (!editable || !selectedId) return
-    commitObjects(contentRef.current.objects.filter((o) => o.id !== selectedId))
+    adapterRef.current?.deleteObject(selectedId)
+    bumpHistory()
     setSelectedId(null)
   }
 
@@ -616,40 +493,47 @@ export default function DiagramEditorPage() {
       ...patch,
       style: { ...selectedObject.style, ...(stylePatch ?? {}) },
     }
-    liveUpdate(
-      contentRef.current.objects.map((o) => (o.id === updated.id ? updated : o)),
-      { autosave: true, sendUpsert: updated },
-    )
+    handleObjectChange(updated)
   }
 
   function doUndo() {
-    if (historyRef.current.undo.length === 0) return
-    const current = cloneObjects(contentRef.current.objects)
-    const target = historyRef.current.undo.pop() as DiagramObject[]
-    historyRef.current.redo.push(current)
-    bumpHistory()
-    updateContent({ ...contentRef.current, objects: target })
-    scheduleAutosave()
-    sendDiff(current, target)
+    if (adapterRef.current?.undo()) bumpHistory()
   }
 
   function doRedo() {
-    if (historyRef.current.redo.length === 0) return
-    const current = cloneObjects(contentRef.current.objects)
-    const target = historyRef.current.redo.pop() as DiagramObject[]
-    historyRef.current.undo.push(current)
+    if (adapterRef.current?.redo()) bumpHistory()
+  }
+
+  /** Full-local replace (import): diff against current objects via adapter ops. */
+  function replaceAllObjects(next: DiagramContent) {
+    const adapter = adapterRef.current
+    const prev = contentRef.current.objects
+    if (!adapter) {
+      updateContent(next)
+      return
+    }
+    const nextById = new Map(next.objects.map((o) => [o.id, o]))
+    const prevById = new Map(prev.map((o) => [o.id, o]))
+    for (const o of prev) {
+      if (!nextById.has(o.id)) adapter.deleteObject(o.id)
+    }
+    for (const o of next.objects) {
+      const before = prevById.get(o.id)
+      if (!before) adapter.createObject(o)
+      else {
+        const fields = diffFields(before, o)
+        if (Object.keys(fields).length > 0) adapter.patchObject(o.id, fields)
+      }
+    }
+    adapter.setViewport(next.viewport.x, next.viewport.y, next.viewport.zoom)
     bumpHistory()
-    updateContent({ ...contentRef.current, objects: target })
-    scheduleAutosave()
-    sendDiff(current, target)
   }
 
   function setZoom(zoom: number) {
     const clamped = Math.min(2.5, Math.max(0.25, Math.round(zoom * 100) / 100))
-    updateContent({
-      ...contentRef.current,
-      viewport: { ...contentRef.current.viewport, zoom: clamped },
-    })
+    const vp = contentRef.current.viewport
+    updateContent({ ...contentRef.current, viewport: { ...vp, zoom: clamped } })
+    adapterRef.current?.setViewport(vp.x, vp.y, clamped)
   }
 
   // --- name ---
@@ -744,8 +628,7 @@ export default function DiagramEditorPage() {
       if (!contentJson) throw new Error('Invalid diagram JSON: no objects found.')
       const check: unknown = JSON.parse(contentJson)
       if (!isRecord(check) || !Array.isArray(check.objects)) throw new Error('Invalid diagram JSON: objects missing.')
-      const next = parseContent(contentJson, detail?.diagramType ?? '')
-      commitContent(next)
+      replaceAllObjects(parseContent(contentJson, detail?.diagramType ?? ''))
       setSelectedId(null)
       setErrorBanner(null)
     } catch (err) {
@@ -876,12 +759,15 @@ export default function DiagramEditorPage() {
     )
     if (!ok) return
     try {
-      await restoreVersion(diagramId, v.versionId)
+      // BR-18: REST creates the new RESTORE version row; the sidecar then
+      // reseeds the live doc and exposes STATE_RESTORED to everyone.
+      const created = await restoreVersion(diagramId, v.versionId)
+      const vd = await getVersion(diagramId, created.versionId)
       const fresh = await getDiagram(diagramId)
       setDetail(fresh)
-      pushHistoryPrev()
-      updateContent(parseContent(fresh.content, fresh.diagramType))
-      scheduleAutosave()
+      adapterRef.current?.requestRestore(vd.snapshot)
+      adapterRef.current?.clearHistory()
+      bumpHistory()
       await reloadVersions()
     } catch (err) {
       setErrorBanner(apiErrorMessage(err, 'Restore failed'))
@@ -909,6 +795,58 @@ export default function DiagramEditorPage() {
 
   const shapes = typeDef?.supportedShapes ?? []
   const connectorKinds = typeDef?.supportedConnectors ?? []
+  const lag = Math.max(0, flushLag.serverSeq - flushLag.lastFlushedSeq)
+
+  // Online list truth = Yjs Awareness (BR-34); REST participants are fallback/audit.
+  const peopleList = (() => {
+    const byUser = new Map<string, { key: string; name: string; role: string; status: string; isMe: boolean }>()
+    for (const p of participants) {
+      if (!p.userId) continue
+      byUser.set(p.userId, {
+        key: `rest:${p.userId}`,
+        name: p.fullName || p.userId.slice(0, 8),
+        role: p.role ?? '',
+        status: p.connectionStatus ?? '',
+        isMe: meId != null && p.userId === meId,
+      })
+    }
+    for (const u of presenceUsers) {
+      const prev = byUser.get(u.userId)
+      byUser.set(u.userId, {
+        key: `awareness:${u.clientId}`,
+        name: u.name || prev?.name || u.userId.slice(0, 8),
+        role: u.role || prev?.role || '',
+        status: 'live',
+        isMe: meId != null && u.userId === meId,
+      })
+    }
+    if (meId && !byUser.has(meId)) {
+      byUser.set(meId, {
+        key: 'me',
+        name: currentUser?.fullName || meId.slice(0, 8),
+        role: myRole,
+        status: liveConnected ? 'live' : '',
+        isMe: true,
+      })
+    }
+    return [...byUser.values()]
+  })()
+
+  /** Map content coords to overlay px (SVG viewBox -> rendered rect). */
+  function toScreen(x: number, y: number): { x: number; y: number } | null {
+    const svg = svgRef.current
+    if (!svg) return null
+    const rect = svg.getBoundingClientRect()
+    const vp = contentRef.current.viewport
+    const zoom = vp.zoom && vp.zoom > 0 ? vp.zoom : 1
+    const viewW = 1200 / zoom
+    const viewH = 750 / zoom
+    // preserveAspectRatio="xMinYMid meet": uniform scale fits both axes.
+    const scale = Math.min(rect.width / viewW, rect.height / viewH)
+    const offsetX = (rect.width - viewW * scale) / 2
+    const offsetY = (rect.height - viewH * scale) / 2
+    return { x: offsetX + (x - vp.x) * scale, y: offsetY + (y - vp.y) * scale }
+  }
 
   if (loading) {
     return (
@@ -952,10 +890,12 @@ export default function DiagramEditorPage() {
         )}
         <span className="rounded bg-slate-100 px-2 py-0.5 text-xs">{detail.diagramType}</span>
         <span className="rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-700">Role: {myRole}</span>
-        <span className={`text-xs ${stompConnected ? 'text-emerald-600' : 'text-amber-600'}`}>
-          {stompConnected ? '● Live' : '○ Realtime offline'}
+        <span className={`text-xs ${liveConnected ? 'text-emerald-600' : 'text-amber-600'}`}>
+          {liveConnected ? '● Live' : '○ Realtime offline'}
         </span>
-        <span className="text-xs text-slate-500">{saveStatus}</span>
+        <span className="text-xs text-slate-500">
+          {lag > 0 ? `Syncing… ${lag} pending` : saveStatus}
+        </span>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => setZoom((content.viewport.zoom ?? 1) - 0.25)}>
             Zoom −
@@ -1096,7 +1036,7 @@ export default function DiagramEditorPage() {
               />
             </div>
           ) : null}
-          <div className="overflow-hidden rounded border border-slate-200 bg-white">
+          <div className="relative overflow-hidden rounded border border-slate-200 bg-white">
             <DiagramCanvas
               content={content}
               editable={editable}
@@ -1104,12 +1044,20 @@ export default function DiagramEditorPage() {
               onSelect={setSelectedId}
               onObjectChange={handleObjectChange}
               onObjectDragMove={handleObjectDragMove}
+              onDragStart={handleDragStart}
+              onDragGhost={handleDragGhost}
+              onDragEnd={handleDragEnd}
+              dragSessionRef={dragSessionRef}
               onCanvasClick={() => undefined}
-              remoteCursors={remoteCursors}
               connectMode={connectMode}
               onConnectPick={handleConnectPick}
               svgRef={svgRef}
               onCursorMove={handleCursorMove}
+            />
+            <CursorOverlay
+              store={cursorStoreRef.current}
+              toScreen={toScreen}
+              viewportKey={`${content.viewport.x},${content.viewport.y},${content.viewport.zoom}`}
             />
           </div>
         </section>
@@ -1144,25 +1092,25 @@ export default function DiagramEditorPage() {
             ) : tab === 'people' ? (
               <div>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  People here now ({participants.length})
+                  People here now ({peopleList.length})
                 </h3>
-                {participants.length === 0 ? (
+                {peopleList.length === 0 ? (
                   <p className="text-xs text-slate-500">No presence info yet. Realtime may be offline.</p>
                 ) : (
                   <ul className="space-y-1.5">
-                    {participants.map((p) => (
-                      <li key={p.participantId || p.sessionId + p.userId} className="flex items-center gap-2 rounded border border-slate-100 px-2 py-1.5">
+                    {peopleList.map((p) => (
+                      <li key={p.key} className="flex items-center gap-2 rounded border border-slate-100 px-2 py-1.5">
                         <span className="text-xs font-medium">
-                          {p.fullName || p.userId.slice(0, 8)}
-                          {p.userId && meId && p.userId === meId ? ' (you)' : ''}
+                          {p.name}
+                          {p.isMe ? ' (you)' : ''}
                         </span>
                         <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase">{p.role}</span>
-                        <span className="ml-auto text-[10px] text-slate-400">{p.connectionStatus}</span>
+                        <span className="ml-auto text-[10px] text-slate-400">{p.status}</span>
                       </li>
                     ))}
                   </ul>
                 )}
-                <p className="mt-2 text-[11px] text-slate-400">Live presence via realtime channel. Orange dots on the canvas are collaborators’ cursors.</p>
+                <p className="mt-2 text-[11px] text-slate-400">Live presence via Yjs Awareness. Colored dots on the canvas are collaborators’ cursors and drags.</p>
               </div>
             ) : tab === 'share' ? (
               <div className="space-y-4">
@@ -1249,7 +1197,7 @@ export default function DiagramEditorPage() {
                             <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => void handleCopyShare()}>
                               Copy link
                             </button>
-                            <button type="button" className="rounded border border-red-200 px-2 py-1 text-xs text-red-600" onClick={() => void handleDeleteShareLink()}>
+                            <button type="button" className="rounded border border-red-200 px-1.5 py-0.5 text-red-600" onClick={() => void handleDeleteShareLink()}>
                               Revoke link
                             </button>
                           </div>
@@ -1293,7 +1241,10 @@ export default function DiagramEditorPage() {
                       <ul className="space-y-1.5">
                         {versions.map((v) => (
                           <li key={v.versionId} className="rounded border border-slate-100 px-2 py-1.5 text-xs">
-                            <div className="font-medium">v{v.versionNumber}</div>
+                            <div className="font-medium">
+                              v{v.versionNumber}
+                              {v.source ? <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 text-[10px] uppercase">{v.source.replace('_', ' ')}</span> : null}
+                            </div>
                             <div className="text-slate-500">
                               {v.createdByName || v.createdBy} · {new Date(v.createdAt).toLocaleString()}
                             </div>

@@ -1,70 +1,213 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
-  <diagram name="CD-07 Communication v2 - Join Collaboration Session" id="cd07comm">
-    <mxGraphModel dx="1654" dy="1169" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-16T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
+  <diagram id="CD-07 Communication v2 — Join Collaboration Session (UC-09/0" name="CD-07 Communication v2 — Join Collaboration Session (UC-09/08)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1474" pageHeight="980" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="CD-07 Communication v2 — Join Collaboration Session (UC-09 plus UC-08, Viewer)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1550" height="40" as="geometry" /></mxCell>
-        <mxCell id="3" value="«actor»&lt;br&gt;&lt;b&gt;Viewer&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="40" y="150" width="150" height="70" as="geometry" /></mxCell>
-        <mxCell id="4" value="CollaborationSessionUI&lt;br&gt;(boundary)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="240" y="150" width="190" height="70" as="geometry" /></mxCell>
-        <mxCell id="5" value="CollaborationService&lt;br&gt;(control)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="480" y="150" width="190" height="70" as="geometry" /></mxCell>
-        <mxCell id="6" value="PermissionChecker&lt;br&gt;(control)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="720" y="150" width="180" height="70" as="geometry" /></mxCell>
-        <mxCell id="7" value="«entity» DiagramSession&lt;br&gt;status: Created → Active&lt;br&gt;(DEC-06: ONE Active session&lt;br&gt;per Diagram, reused)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="950" y="140" width="220" height="90" as="geometry" /></mxCell>
-        <mxCell id="8" value="SessionParticipantService&lt;br&gt;(control)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1220" y="150" width="200" height="70" as="geometry" /></mxCell>
-        <mxCell id="9" value="«entity» SessionParticipant&lt;br&gt;role = effective-role snapshot&lt;br&gt;at join (DEC-09), joinedAt,&lt;br&gt;connectionStatus = Joined" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1420" y="140" width="220" height="100" as="geometry" /></mxCell>
-        <mxCell id="10" value="PresenceService&lt;br&gt;(control)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="720" y="330" width="180" height="70" as="geometry" /></mxCell>
-        <mxCell id="11" value="Real-time Transport Channel&lt;br&gt;(neutral PIM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="480" y="330" width="200" height="70" as="geometry" /></mxCell>
-        <mxCell id="12" value="&lt;b&gt;alt flow&lt;/b&gt;&lt;br&gt;alt [no access to private diagram]: PermissionChecker.assertAuthorized fails (BR-04) → reject &lt;b&gt;before&lt;/b&gt; any DiagramSession / SessionParticipant is created. Private diagram needs ownership (Diagram.ownerId) or a valid DiagramAccess grant.&lt;br&gt;&lt;b&gt;Note:&lt;/b&gt; handshake realtime success moves the participant Joined → Connected (STD-02). First valid join moves DiagramSession Created → Active (STD-01, DEC-06 guard: no other Active session for same Diagram). Presence publication is part of UC-08 (see also CD-09). Role snapshot follows DEC-09 via PermissionChecker at join time." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="620" width="1600" height="150" as="geometry" /></mxCell>
-        <mxCell id="13" value="&lt;b&gt;State impact:&lt;/b&gt; STD-01 Created → Active on first join (DEC-06). STD-02 Joined → Connected after realtime handshake." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#000000;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="800" width="1600" height="60" as="geometry" /></mxCell>
-        <mxCell id="20" value="1. joinSessionRequest(diagramId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="3" target="4"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="21" value="2. getOrCreateActiveSession(diagramId) — DEC-06 reuse ONE Active" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="22" value="3. assertAuthorized(diagramId, userId) — BR-04" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="23" value="4. getOrCreateActiveSession(diagramId) → session (Created/Active)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="7" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="24" value="5. createParticipant(sessionId, userId, role snapshot, joinedAt, Joined)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="8"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="25" value="6. persist SessionParticipant (Joined)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="8" target="9"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="26" value="7. realtimeHandshake(sessionId, participantId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="11" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="27" value="8. markConnected(participantId) — Joined → Connected" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=0.5;exitY=0;entryX=1;entryY=0.5;" edge="1" parent="1" source="8" target="9"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="28" value="9. publishPresence(participantId, role, cursor=null)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="5" target="10"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="29" value="10. joined(sessionId, participant) — editor opens (UC-08)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="5" target="4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;fontFamily=Helvetica;" value="DICS — CD-07 Communication Diagram v2: Join Collaboration Session (UC-09/08)&lt;br&gt;PIM — tên trung lập; kiểm quyền phía server (BR-19). Master v1.2." parent="1" vertex="1">
+          <mxGeometry x="40" y="16" width="1394" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;" value="" parent="1" vertex="1">
+          <mxGeometry x="40" y="118" width="170" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="112" y="118" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="124" y="144" width="2" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="101" y="158" width="48" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="105" y="178" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="143" y="178" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="9" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=12;fontStyle=1;fontFamily=Helvetica;" value="«actor»&lt;br/&gt;&lt;b&gt;Viewer&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="10" y="208" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="10" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«boundary»&lt;br/&gt;&lt;b&gt;CollaborationSessionUI&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="240" y="118" width="172" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="11" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;CollaborationService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="442" y="118" width="170" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="12" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;PermissionChecker&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="642" y="118" width="170" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="13" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«entity»&lt;br/&gt;&lt;b&gt;DiagramSession&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="842" y="118" width="170" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="14" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;SessionParticipantService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1042" y="118" width="190" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="15" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;SynchronizationService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1262" y="118" width="172" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1: joinSession(diagramId)" parent="1" edge="1" source="3" target="10">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1.1: join(diagramId)" parent="1" edge="1" source="10" target="11">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;dashed=1;" value="1.1.1: assertCanOpen + resolveEffectiveRole" parent="1" edge="1" source="11" target="12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1.1.2: tái dùng session ACTIVE duy nhất — KỂ CẢ grace (DEC-06)" parent="1" edge="1" source="11" target="13">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1.1.3: tạo SessionParticipant(joinedAt, role snapshot DEC-09)" parent="1" edge="1" source="13" target="14">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1.1.4: JOIN{clientId,lastSeq} → membership cache → REPLAY|RESYNC" parent="1" edge="1" source="14" target="15">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;Alt / exception flows&lt;/b&gt;&lt;br/&gt;alt [không có quyền với diagram riêng (BR-04)]: từ chối.&lt;br/&gt;alt [race tạo session ACTIVE thứ hai]: generated activeDiagramId UNIQUE → duplicate-key → tái dùng session hiện có." parent="1" vertex="1">
+          <mxGeometry x="40" y="276" width="1394" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="23" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b&gt;State impact:&lt;/b&gt; STD-01 Created→Active (hoặc GraceWaiting→Active khi rejoin); STD-02 Joined→Connected sau handshake." parent="1" vertex="1">
+          <mxGeometry x="40" y="362" width="1394" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="24" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;" value="Live document chỉ tạo/tái dùng tại đây (join kích hoạt session)." parent="1" vertex="1">
+          <mxGeometry x="40" y="425" width="1394" height="49" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram name="CD-07 Sequence companion" id="cd07seq">
-    <mxGraphModel dx="1654" dy="1169" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+  <diagram id="CD-07 Sequence companion — Join Collaboration Session (UC-09" name="CD-07 Sequence companion — Join Collaboration Session (UC-09/08)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1474" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="CD-07 Sequence — Join Collaboration Session (UC-09 plus UC-08)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1550" height="40" as="geometry" /></mxCell>
-        <mxCell id="3" value="Viewer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="40" y="80" width="140" height="50" as="geometry" /></mxCell>
-        <mxCell id="4" value="CollaborationSessionUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="210" y="80" width="170" height="50" as="geometry" /></mxCell>
-        <mxCell id="5" value="CollaborationService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="410" y="80" width="170" height="50" as="geometry" /></mxCell>
-        <mxCell id="6" value="PermissionChecker" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="610" y="80" width="160" height="50" as="geometry" /></mxCell>
-        <mxCell id="7" value="DiagramSession" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="800" y="80" width="150" height="50" as="geometry" /></mxCell>
-        <mxCell id="8" value="SessionParticipantService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="980" y="80" width="190" height="50" as="geometry" /></mxCell>
-        <mxCell id="9" value="SessionParticipant" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1200" y="80" width="160" height="50" as="geometry" /></mxCell>
-        <mxCell id="10" value="PresenceService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1390" y="80" width="150" height="50" as="geometry" /></mxCell>
-        <mxCell id="11" value="Real-time Transport Channel" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="1570" y="80" width="160" height="50" as="geometry" /></mxCell>
-        <mxCell id="12" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="108" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="13" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="293" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="14" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="493" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="15" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="688" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="16" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="873" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="17" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="1073" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="18" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="1278" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="19" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="1463" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="20" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="1648" y="130" width="2" height="880" as="geometry" /></mxCell>
-        <mxCell id="30" value="1. joinSession(diagramId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="3" target="4"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="31" value="2. getOrCreateActiveSession(diagramId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="32" value="3. assertAuthorized(diagramId, userId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="33" value="4. getOrCreateActiveSession → session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="34" value="5. createParticipant(role snapshot, joinedAt, Joined)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="8"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="35" value="6. persist SessionParticipant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="8" target="9"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="36" value="7. realtimeHandshake()" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="11"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="37" value="8. markConnected(participantId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="8" target="9"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="38" value="9. publishPresence(participantId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="10"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="39" value="10. joined(sessionId, participant)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="5" target="4"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="40" value="&lt;b&gt;alt [no access] assertAuthorized fails → reject before session/participant creation (BR-04)&lt;/b&gt;&lt;br&gt;State impact: STD-01 Created → Active on first join (DEC-06); STD-02 Joined → Connected." style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="40" y="1020" width="1690" height="90" as="geometry" /></mxCell>
+        <mxCell id="2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;fontFamily=Helvetica;" value="DICS — CD-07 Sequence Diagram (companion của CD-07): Join Collaboration Session (UC-09/08)&lt;br&gt;Trình tự thời gian; Communication Diagram vẫn là deliverable bắt buộc (7.b.1)." parent="1" vertex="1">
+          <mxGeometry x="40" y="16" width="1394" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;" value="" parent="1" vertex="1">
+          <mxGeometry x="40" y="108" width="170" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="112" y="108" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="124" y="134" width="2" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="101" y="148" width="48" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="105" y="168" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="143" y="168" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="9" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=12;fontStyle=1;fontFamily=Helvetica;" value="«actor»&lt;br/&gt;&lt;b&gt;Viewer&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="10" y="198" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="10" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«boundary»&lt;br/&gt;&lt;b&gt;CollaborationSessionUI&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="240" y="108" width="172" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="11" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;CollaborationService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="442" y="108" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="12" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;PermissionChecker&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="642" y="108" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="13" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«entity»&lt;br/&gt;&lt;b&gt;DiagramSession&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="842" y="108" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="14" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;SessionParticipantService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1042" y="108" width="190" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="15" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;SynchronizationService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1262" y="108" width="172" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="16" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="124" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="17" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="325" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="18" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="526" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="19" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="726" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="20" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="926" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="21" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="1136" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="22" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="1347" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.025;entryX=0;entryY=0.025;" value="" parent="1" edge="1" source="16" target="17">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="24" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="1: joinSession(diagramId)" parent="1" vertex="1">
+          <mxGeometry x="129" y="172.0" width="193" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.186;entryX=0;entryY=0.186;" value="" parent="1" edge="1" source="17" target="18">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="2: assertCanOpen; resolveEffectiveRole" parent="1" vertex="1">
+          <mxGeometry x="330" y="313.66666666666663" width="193" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.347;entryX=0;entryY=0.347;" value="" parent="1" edge="1" source="17" target="19">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="3: getOrCreateActiveSession — kể cả grace (DEC-06)" parent="1" vertex="1">
+          <mxGeometry x="330" y="455.3333333333333" width="393" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.508;entryX=0;entryY=0.508;" value="" parent="1" edge="1" source="19" target="20">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="4: create SessionParticipant(joinedAt, role)" parent="1" vertex="1">
+          <mxGeometry x="731" y="597.0" width="192" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.6689;entryX=0;entryY=0.6689;" value="" parent="1" edge="1" source="20" target="21">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="5: JOIN{clientId,lastSeq} → cache→ REPLAY|RESYNC" parent="1" vertex="1">
+          <mxGeometry x="931" y="738.6666666666666" width="202" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="33" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0;exitY=0.8299;entryX=1;entryY=0.8299;dashed=1;" value="" parent="1" edge="1" source="21" target="16">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="6: state + presence (sau handshake)" parent="1" vertex="1">
+          <mxGeometry x="129" y="880.3333333333333" width="1004" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="35" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;dashed=1;" value="SEQ-07: chưa gửi op mới trước khi handshake xong (BR-30)." parent="1" vertex="1">
+          <mxGeometry x="40" y="1080" width="1394" height="80" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

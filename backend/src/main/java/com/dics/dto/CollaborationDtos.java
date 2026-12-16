@@ -52,6 +52,8 @@ public final class CollaborationDtos {
             String sessionId,
             String participantId,
             String role,
-            String status) {
+            String status,
+            long serverSeq,
+            long lastFlushedSeq) {
     }
 }

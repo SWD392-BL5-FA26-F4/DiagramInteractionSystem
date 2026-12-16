@@ -10,8 +10,8 @@ spring:
     password: ${DB_PASSWORD:}
   jpa:
     hibernate:
-      # update for v1 skeleton/dev; switch to `validate` + Flyway/Liquibase migrations in production.
-      ddl-auto: ${DB_DDL_AUTO:update}
+      # v1.2: schema owned by Flyway migrations; Hibernate only validates mapping.
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
@@ -19,6 +19,9 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 
 app:
   jwt:
@@ -27,12 +30,37 @@ app:
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
   cors:
     allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  # ---- v1.2 realtime persistence (master §7.6-7.9, ADR-01..07 proposals) ----
+  flush:
+    # Debounce window after last RAM change before FlushScheduler writes DB (250-1000ms).
+    debounce-ms: ${FLUSH_DEBOUNCE_MS:500}
+    # Bounded optimistic-lock (@Version) retry with backoff.
+    max-retries: ${FLUSH_MAX_RETRIES:4}
+    scan-ms: ${FLUSH_SCAN_MS:250}
+  snapshot:
+    # Temp snapshot cadence while a session is ACTIVE/dirty (master: every 5s).
+    interval-ms: ${SNAPSHOT_INTERVAL_MS:5000}
+  grace:
+    # Wait after last participant leaves before final flush + ENDED (2 minutes).
+    seconds: ${SESSION_GRACE_SECONDS:120}
+    scan-ms: ${SESSION_GRACE_SCAN_MS:10000}
+  internal:
+    # Shared secret for Node sidecar callbacks (authz-check / cold-load / persist-state).
+    secret: ${INTERNAL_SECRET:dev-internal-secret-change-me}
+    # Spring base URL the sidecar calls back to.
+    base-url: ${SPRING_INTERNAL_BASE_URL:http://localhost:8080}
+  # Sidecar WebSocket base URL handed to clients (proxy via /collab in dev/nginx).
+  collab:
+    ws-url: ${COLLAB_WS_URL:ws://localhost:4600}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: diagram-interaction-system
 
 logging:
   level:

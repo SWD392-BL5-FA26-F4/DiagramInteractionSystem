@@ -39,6 +39,9 @@ services:
       DB_USERNAME: ${MYSQL_USER:-dics}
       DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 random bytes, base64-url)}
+      # Shared secret for Spring <-> Node sidecar internal callbacks
+      # (authz-check / cold-load / persist-state). Must match the sidecar's.
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in .env}
       # Standard Spring Boot aliases pointing at the same values, so either
       # convention works without code changes.
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-dics}?useSSL=false&serverTimezone=UTC&characterEncoding=utf8&allowPublicKeyRetrieval=true
@@ -50,6 +53,28 @@ services:
       mysql:
         condition: service_healthy
 
+  # Node Yjs collaboration sidecar (Hocuspocus). Owns the live Y.Doc per diagram
+  # in RAM, authenticates via JWT, asks Spring for authz/cold-load/persist over
+  # /internal/collab/**. Single instance in v1 (see master v1.2 §12.6 scale-out
+  # gate: broker relay + shared serverSeq required before HA).
+  collab-sidecar:
+    build:
+      context: ./collab-sidecar
+    restart: unless-stopped
+    environment:
+      PORT: 4600
+      HOST: 0.0.0.0
+      SPRING_INTERNAL_BASE_URL: http://backend:8080
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?Set INTERNAL_SECRET in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 random bytes, base64-url)}
+      FLUSH_DEBOUNCE_MS: ${FLUSH_DEBOUNCE_MS:-500}
+    # Optional: publish for local debugging only. In production the browser
+    # reaches the sidecar same-origin via frontend nginx (/collab).
+    # ports:
+    #   - "${COLLAB_PORT:-4600}:4600"
+    depends_on:
+      - backend
+
   frontend:
     build:
       context: ./frontend
@@ -58,6 +83,7 @@ services:
       - "${FRONTEND_PORT:-5173}:80"
     depends_on:
       - backend
+      - collab-sidecar
 
 volumes:
   mysql_data:

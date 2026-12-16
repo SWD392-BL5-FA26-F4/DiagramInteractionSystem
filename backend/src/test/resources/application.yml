@@ -1,4 +1,6 @@
 # Test profile: H2 in-memory so `mvn test` passes without a running MySQL.
+# Flyway migrations are MySQL-dialect (generated columns/indexes) and must NOT run on H2;
+# Hibernate create-drop builds the v1.2 columns from the JPA mappings instead.
 spring:
   datasource:
     url: jdbc:h2:mem:dics-test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
@@ -9,6 +11,12 @@ spring:
     hibernate:
       ddl-auto: create-drop
     database-platform: org.hibernate.dialect.H2Dialect
+    properties:
+      hibernate:
+        # H2 cannot create the MySQL generated STORED columns; treat them as plain columns in tests.
+        physical_naming_strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+  flyway:
+    enabled: false
 
 app:
   jwt:
@@ -16,3 +24,13 @@ app:
     expiration-ms: 86400000
   cors:
     allowed-origin: http://localhost:5173
+  internal:
+    secret: test-internal-secret
+  flush:
+    debounce-ms: 50
+    scan-ms: 50
+  snapshot:
+    interval-ms: 200
+  grace:
+    seconds: 2
+    scan-ms: 200

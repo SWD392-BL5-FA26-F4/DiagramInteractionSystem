@@ -165,6 +165,12 @@ export interface DiagramDetail extends DiagramSummary {
   sharePermission: string | null
   shareExpiresAt: string | null
   isOwner: boolean
+  /** Authoritative monotonic sequence (master v1.2 §7.3). */
+  serverSeq: number
+  /** Last seq persisted to DB by FlushScheduler. */
+  lastFlushedSeq: number
+  /** JPA @Version guard for whole-content checkpoints. */
+  objectVersion: number | null
 }
 
 export interface AccessEntry {
@@ -198,6 +204,10 @@ export interface VersionSummary {
   createdBy: string
   createdByName: string
   createdAt: string
+  /** MANUAL | FINAL_FLUSH | RESTORE (master v1.2 §5.4). */
+  source?: string
+  sessionId?: string | null
+  serverSeq?: number
 }
 
 export interface VersionDetail extends VersionSummary {
@@ -280,10 +290,29 @@ export function updateDiagram(
   return unwrap<DiagramDetail>(api.put<ApiEnvelope<DiagramDetail>>(`/api/diagrams/${encodeURIComponent(id)}`, payload))
 }
 
-export function saveDiagramContent(id: string, content: string): Promise<DiagramDetail> {
+/**
+ * Whole-content checkpoint (NON-realtime path only, master §7.4): must carry
+ * expectedVersion + expectedServerSeq; mismatch -> 409. Banned while a session
+ * is ACTIVE — realtime edits go through the Yjs sidecar instead.
+ */
+export function saveDiagramContentChecked(
+  id: string,
+  content: string,
+  expectedVersion: number | null,
+  expectedServerSeq: number | null,
+): Promise<DiagramDetail> {
   return unwrap<DiagramDetail>(
-    api.put<ApiEnvelope<DiagramDetail>>(`/api/diagrams/${encodeURIComponent(id)}/content`, { content }),
+    api.put<ApiEnvelope<DiagramDetail>>(`/api/diagrams/${encodeURIComponent(id)}/content`, {
+      content,
+      expectedVersion,
+      expectedServerSeq,
+    }),
   )
+}
+
+/** @deprecated Whole-doc writes without a version check are rejected (409) while ACTIVE. */
+export function saveDiagramContent(id: string, content: string): Promise<DiagramDetail> {
+  return saveDiagramContentChecked(id, content, null, null)
 }
 
 export async function deleteDiagram(id: string): Promise<void> {
@@ -408,8 +437,18 @@ export function restoreVersion(id: string, versionId: string): Promise<VersionSu
 // Collaboration sessions
 // ---------------------------------------------------------------------------
 
-export function joinSession(id: string): Promise<SessionInfo> {
-  return unwrap<SessionInfo>(api.post<ApiEnvelope<SessionInfo>>(`/api/diagrams/${encodeURIComponent(id)}/sessions/join`))
+/** Backend join payload (JoinResponse): session handle + authoritative seqs. */
+export interface JoinResult {
+  sessionId: string
+  participantId: string
+  role: string
+  status: string
+  serverSeq: number
+  lastFlushedSeq: number
+}
+
+export function joinSession(id: string): Promise<JoinResult> {
+  return unwrap<JoinResult>(api.post<ApiEnvelope<JoinResult>>(`/api/diagrams/${encodeURIComponent(id)}/sessions/join`))
 }
 
 export async function leaveSession(id: string): Promise<void> {

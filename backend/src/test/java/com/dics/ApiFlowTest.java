@@ -49,6 +49,40 @@ class ApiFlowTest {
         return "Bearer " + token;
     }
 
+    private JsonNode fetchData(String token, String diagramId) throws Exception {
+        MvcResult res = mockMvc.perform(get("/api/diagrams/" + diagramId)
+                        .header("Authorization", auth(token)))
+                .andExpect(status().isOk()).andReturn();
+        return objectMapper.readTree(res.getResponse().getContentAsString()).path("data");
+    }
+
+    private void putContentChecked(String token, String diagramId, String content,
+                                   long expectedVersion, long expectedServerSeq) throws Exception {
+        mockMvc.perform(put("/api/diagrams/" + diagramId + "/content")
+                        .header("Authorization", auth(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":" + objectMapper.writeValueAsString(content)
+                                + ",\"expectedVersion\":" + expectedVersion
+                                + ",\"expectedServerSeq\":" + expectedServerSeq + "}"))
+                .andExpect(status().isOk());
+    }
+
+    private long versionOf(JsonNode data) {
+        JsonNode v = data.path("objectVersion");
+        return v.isMissingNode() || v.isNull() ? 0L : v.asLong();
+    }
+
+    private void awaitContentContains(String token, String diagramId, String needle) throws Exception {
+        for (int i = 0; i < 50; i++) {
+            String content = fetchData(token, diagramId).path("content").asText("");
+            if (content.contains(needle)) {
+                return;
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("Content did not contain expected text within timeout");
+    }
+
     @Test
     void fullFlowViewerBlockedAutosaveVsSnapshotAndRestoreCreatesNewVersion() throws Exception {
         String ownerToken = registerAndToken("owner@test.local");
@@ -113,12 +147,26 @@ class ApiFlowTest {
                         .content("{\"content\":" + objectMapper.writeValueAsString(contentV1) + "}"))
                 .andExpect(status().isForbidden());
 
-        // Editor autosaves: content persisted, NO version created (BR-17)
+        // Whole-doc save WITHOUT expectedVersion/expectedServerSeq -> 409 (master BR-24)
         mockMvc.perform(put("/api/diagrams/" + diagramId + "/content")
                         .header("Authorization", auth(editorToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":" + objectMapper.writeValueAsString(contentV1) + "}"))
-                .andExpect(status().isOk());
+                .andExpect(status().isConflict());
+
+        // Checked whole-doc checkpoint (cold path): persists content, NO version created (BR-17)
+        JsonNode beforeSave = fetchData(editorToken, diagramId);
+        putContentChecked(editorToken, diagramId, contentV1,
+                versionOf(beforeSave), beforeSave.path("serverSeq").asLong(0));
+
+        // Replaying the same stale expectedVersion/expectedServerSeq -> 409 (stale whole-doc writer rejected)
+        mockMvc.perform(put("/api/diagrams/" + diagramId + "/content")
+                        .header("Authorization", auth(editorToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":" + objectMapper.writeValueAsString(contentV1)
+                                + ",\"expectedVersion\":" + versionOf(beforeSave)
+                                + ",\"expectedServerSeq\":" + beforeSave.path("serverSeq").asLong(0) + "}"))
+                .andExpect(status().isConflict());
         mockMvc.perform(get("/api/diagrams/" + diagramId + "/versions")
                         .header("Authorization", auth(editorToken)))
                 .andExpect(status().isOk())
@@ -142,11 +190,9 @@ class ApiFlowTest {
 
         // Change content + second snapshot -> V2
         String contentV2 = contentV1.replace("\"text\":\"A\"", "\"text\":\"B\"");
-        mockMvc.perform(put("/api/diagrams/" + diagramId + "/content")
-                        .header("Authorization", auth(ownerToken))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"content\":" + objectMapper.writeValueAsString(contentV2) + "}"))
-                .andExpect(status().isOk());
+        JsonNode beforeV2 = fetchData(ownerToken, diagramId);
+        putContentChecked(ownerToken, diagramId, contentV2,
+                versionOf(beforeV2), beforeV2.path("serverSeq").asLong(0));
         mockMvc.perform(post("/api/diagrams/" + diagramId + "/versions")
                         .header("Authorization", auth(ownerToken))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -185,10 +231,9 @@ class ApiFlowTest {
                         .header("Authorization", auth(ownerToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(3));
-        // Live content is back to V1 text "A"
-        mockMvc.perform(get("/api/diagrams/" + diagramId).header("Authorization", auth(ownerToken)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.content").value(org.hamcrest.Matchers.containsString("\"text\":\"A\"")));
+        // Live content returns to V1 text "A" once the debounced flush lands
+        // (restore goes through lock/seq/flush, not a direct DB write)
+        awaitContentContains(ownerToken, diagramId, "\"text\":\"A\"");
 
         // Share link: create by owner, redeem requires login (DEC-04)
         MvcResult link = mockMvc.perform(post("/api/diagrams/" + diagramId + "/share-link")
@@ -229,6 +274,29 @@ class ApiFlowTest {
                         .header("Authorization", auth(ownerToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.participants.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+
+        // Owner end: final flush seals at most one FINAL_FLUSH version, then ENDED (grace finalize)
+        mockMvc.perform(post("/api/diagrams/" + diagramId + "/sessions/end")
+                        .header("Authorization", auth(ownerToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+        mockMvc.perform(get("/api/diagrams/" + diagramId + "/sessions/active")
+                        .header("Authorization", auth(ownerToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").value(org.hamcrest.Matchers.nullValue()));
+        mockMvc.perform(get("/api/diagrams/" + diagramId + "/versions")
+                        .header("Authorization", auth(ownerToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(4))
+                .andExpect(jsonPath("$.data[0].source").value("FINAL_FLUSH"));
+        // Second end is a no-op: still exactly one FINAL_FLUSH (UNIQUE final_flush_session_id)
+        mockMvc.perform(post("/api/diagrams/" + diagramId + "/sessions/end")
+                        .header("Authorization", auth(ownerToken)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/diagrams/" + diagramId + "/versions")
+                        .header("Authorization", auth(ownerToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(4));
 
         // DEC-05: stranger sees no diagrams in list
         String stranger = registerAndToken("stranger@test.local");

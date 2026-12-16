@@ -1,58 +1,169 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
-  <diagram name="CD-18 Communication - Export Diagram" id="cd18comm1">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-16T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
+  <diagram id="CD-18 Communication v2 — Export Diagram (UC-16)" name="CD-18 Communication v2 — Export Diagram (UC-16)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="980" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="DICS - CD-18 Export Diagram (Communication Diagram v2)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1200" height="40" as="geometry" /></mxCell>
-        <mxCell id="3" value="UC-16 - Actor: Editor (lowest authorized role) - DEC-08: export requires Editor or above; Viewer blocked by default. Read-only operation on current Diagram content." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=13;" vertex="1" parent="1"><mxGeometry x="20" y="60" width="1400" height="40" as="geometry" /></mxCell>
-        <mxCell id="4" value="Editor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="200" width="140" height="60" as="geometry" /></mxCell>
-        <mxCell id="5" value="&lt;b&gt;DiagramEditorPage&lt;/b&gt;&lt;br&gt;:boundary" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="250" y="170" width="240" height="70" as="geometry" /></mxCell>
-        <mxCell id="6" value="&lt;b&gt;PermissionChecker&lt;/b&gt;&lt;br&gt;:control" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="580" y="170" width="240" height="70" as="geometry" /></mxCell>
-        <mxCell id="7" value="&lt;b&gt;DiagramStorageService&lt;/b&gt;&lt;br&gt;:control" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="910" y="170" width="270" height="70" as="geometry" /></mxCell>
-        <mxCell id="8" value="&lt;b&gt;Diagram&lt;/b&gt;&lt;br&gt;:entity - current content (no new version)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="910" y="360" width="270" height="70" as="geometry" /></mxCell>
-        <mxCell id="9" value="&lt;b&gt;DiagramTypeRegistry&lt;/b&gt;&lt;br&gt;:control - Diagram Content Schema" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="580" y="360" width="240" height="70" as="geometry" /></mxCell>
-        <mxCell id="10" value="&lt;b&gt;User Browser&lt;/b&gt;&lt;br&gt;file download" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="1260" y="170" width="220" height="70" as="geometry" /></mxCell>
-        <mxCell id="11" value="1. requestExport(format)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="4" target="5"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="12" value="2. canEdit(userId, diagramId) [Editor+ guard]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="13" value="3. load(diagramId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.15;entryX=0;entryY=0.5;fontSize=12;" edge="1" parent="1" source="5" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="14" value="4. get current content" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="7" target="8"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="15" value="5. serialize(content, diagramTypeId) per schema" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;fontSize=12;" edge="1" parent="1" source="7" target="9"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="16" value="6. serialized payload (JSON export)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.85;entryX=0;entryY=0.5;fontSize=12;" edge="1" parent="1" source="5" target="7"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="17" value="7. exportFile(payload, fileName)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="7" target="10"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="18" value="Alt: Viewer export attempt - PermissionChecker rejects per DEC-08 default policy (Editor+ only) - no file produced. PNG/image export is (PROPOSAL - DEC-08), not in v1 core." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;verticalAlign=top;align=left;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="520" width="1450" height="80" as="geometry" /></mxCell>
-        <mxCell id="19" value="State impact: NONE - read-only operation on current Diagram.content. No DiagramVersion created, no STD transition (not STD-03/04/05)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;verticalAlign=top;align=left;fontSize=13;" vertex="1" parent="1"><mxGeometry x="30" y="620" width="1450" height="60" as="geometry" /></mxCell>
+        <mxCell id="2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;fontFamily=Helvetica;" value="DICS — CD-18 Communication Diagram v2: Export Diagram (UC-16)&lt;br&gt;PIM — tên trung lập; kiểm quyền phía server (BR-19). Master v1.2." parent="1" vertex="1">
+          <mxGeometry x="40" y="16" width="970" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;" value="" parent="1" vertex="1">
+          <mxGeometry x="40" y="118" width="170" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="112" y="118" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="124" y="144" width="2" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="101" y="158" width="48" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="105" y="178" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="143" y="178" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="9" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=12;fontStyle=1;fontFamily=Helvetica;" value="«actor»&lt;br/&gt;&lt;b&gt;Editor&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="10" y="208" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="10" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«boundary»&lt;br/&gt;&lt;b&gt;DiagramEditorPage&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="240" y="118" width="170" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="11" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;DiagramStorageService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="440" y="118" width="170" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="12" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;PermissionChecker&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="640" y="118" width="170" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="13" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«entity»&lt;br/&gt;&lt;b&gt;Diagram&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="840" y="118" width="170" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1: export(format)" parent="1" edge="1" source="3" target="10">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1.1: exportDiagram(diagramId, format)" parent="1" edge="1" source="10" target="11">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;dashed=1;" value="1.1.1: canExport()? (mặc định Editor+)" parent="1" edge="1" source="11" target="12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;labelBackgroundColor=#ffffff;fontFamily=Helvetica;" value="1.1.2: serialize flushed content (JSON; ảnh = PROPOSAL DEC-08)" parent="1" edge="1" source="11" target="13">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;Alt / exception flows&lt;/b&gt;&lt;br/&gt;alt [Viewer export]: bị chặn theo DEC-08 (mặc định Editor+)." parent="1" vertex="1">
+          <mxGeometry x="40" y="276" width="970" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="19" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b&gt;State impact:&lt;/b&gt; —" parent="1" vertex="1">
+          <mxGeometry x="40" y="343" width="970" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="20" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;" value="Export đọc nội dung ĐÃ FLUSH (Diagram.content), không đọc RAM live document trực tiếp." parent="1" vertex="1">
+          <mxGeometry x="40" y="406" width="970" height="49" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram name="SEQ-18 Sequence - Export Diagram" id="cd18seq1">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+  <diagram id="CD-18 Sequence companion — Export Diagram (UC-16)" name="CD-18 Sequence companion — Export Diagram (UC-16)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="DICS - SEQ-18 Sequence Companion: Export Diagram (UC-16, Editor)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1400" height="40" as="geometry" /></mxCell>
-        <mxCell id="3" value="Editor" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="100" width="180" height="40" as="geometry" /></mxCell>
-        <mxCell id="4" value="DiagramEditorPage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;fontSize=12;" vertex="1" parent="1"><mxGeometry x="280" y="100" width="200" height="40" as="geometry" /></mxCell>
-        <mxCell id="5" value="PermissionChecker" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" vertex="1" parent="1"><mxGeometry x="540" y="100" width="200" height="40" as="geometry" /></mxCell>
-        <mxCell id="6" value="DiagramStorageService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" vertex="1" parent="1"><mxGeometry x="800" y="100" width="220" height="40" as="geometry" /></mxCell>
-        <mxCell id="7" value="Diagram :entity" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1080" y="100" width="180" height="40" as="geometry" /></mxCell>
-        <mxCell id="8" value="DiagramTypeRegistry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1320" y="100" width="220" height="40" as="geometry" /></mxCell>
-        <mxCell id="9" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;" vertex="1" parent="1"><mxGeometry x="129" y="140" width="2" height="640" as="geometry" /></mxCell>
-        <mxCell id="10" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;" vertex="1" parent="1"><mxGeometry x="379" y="140" width="2" height="640" as="geometry" /></mxCell>
-        <mxCell id="11" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;" vertex="1" parent="1"><mxGeometry x="639" y="140" width="2" height="640" as="geometry" /></mxCell>
-        <mxCell id="12" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;" vertex="1" parent="1"><mxGeometry x="909" y="140" width="2" height="640" as="geometry" /></mxCell>
-        <mxCell id="13" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;" vertex="1" parent="1"><mxGeometry x="1169" y="140" width="2" height="640" as="geometry" /></mxCell>
-        <mxCell id="14" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;dashed=1;" vertex="1" parent="1"><mxGeometry x="1429" y="140" width="2" height="640" as="geometry" /></mxCell>
-        <mxCell id="20" value="1. requestExport(format)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="3" target="4"><mxGeometry y="180" relative="1" as="geometry" /></mxCell>
-        <mxCell id="21" value="2. canEdit(userId, diagramId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="5"><mxGeometry y="250" relative="1" as="geometry" /></mxCell>
-        <mxCell id="22" value="3. load(diagramId) [guard: Editor+]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="4" target="6"><mxGeometry y="320" relative="1" as="geometry" /></mxCell>
-        <mxCell id="23" value="4. getCurrentContent()" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="6" target="7"><mxGeometry y="390" relative="1" as="geometry" /></mxCell>
-        <mxCell id="24" value="5. serialize(content, diagramTypeId)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="6" target="8"><mxGeometry y="460" relative="1" as="geometry" /></mxCell>
-        <mxCell id="25" value="6. serialized JSON payload" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="8" target="6"><mxGeometry y="530" relative="1" as="geometry" /></mxCell>
-        <mxCell id="26" value="7. download file" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;dashed=1;" edge="1" parent="1" source="4" target="3"><mxGeometry y="600" relative="1" as="geometry" /></mxCell>
-        <mxCell id="27" value="alt [Viewer, export not allowed by policy - DEC-08 default]&lt;br&gt;PermissionChecker rejects canEdit - export aborted, no file. PNG/image export: (PROPOSAL - DEC-08)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;dashed=1;verticalAlign=top;align=left;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="800" width="1500" height="80" as="geometry" /></mxCell>
-        <mxCell id="28" value="State impact: NONE (read-only; no DiagramVersion, no STD transition)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;verticalAlign=top;align=left;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="900" width="1500" height="50" as="geometry" /></mxCell>
+        <mxCell id="2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;fontFamily=Helvetica;" value="DICS — CD-18 Sequence Diagram (companion của CD-18): Export Diagram (UC-16)&lt;br&gt;Trình tự thời gian; Communication Diagram vẫn là deliverable bắt buộc (7.b.1)." parent="1" vertex="1">
+          <mxGeometry x="40" y="16" width="970" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;" value="" parent="1" vertex="1">
+          <mxGeometry x="40" y="108" width="170" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="112" y="108" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="124" y="134" width="2" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="101" y="148" width="48" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="105" y="168" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=2;" value="" parent="1" vertex="1">
+          <mxGeometry x="143" y="168" width="2" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="9" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=12;fontStyle=1;fontFamily=Helvetica;" value="«actor»&lt;br/&gt;&lt;b&gt;Editor&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="10" y="198" width="230" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="10" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«boundary»&lt;br/&gt;&lt;b&gt;DiagramEditorPage&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="240" y="108" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="11" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;DiagramStorageService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="440" y="108" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="12" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«control»&lt;br/&gt;&lt;b&gt;PermissionChecker&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="640" y="108" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="13" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="«entity»&lt;br/&gt;&lt;b&gt;Diagram&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="840" y="108" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="14" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="124" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="15" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="324" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="16" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="524" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="17" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="724" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="18" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" parent="1" vertex="1">
+          <mxGeometry x="924" y="170" width="3" height="880" as="geometry" />
+        </mxCell>
+        <mxCell id="19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.025;entryX=0;entryY=0.025;" value="" parent="1" edge="1" source="14" target="15">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="1: exportDiagram(format)" parent="1" vertex="1">
+          <mxGeometry x="129" y="172.0" width="192" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.2665;entryX=0;entryY=0.2665;" value="" parent="1" edge="1" source="15" target="16">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="2: canExport()?" parent="1" vertex="1">
+          <mxGeometry x="329" y="384.5" width="192" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=1;exitY=0.508;entryX=0;entryY=0.508;" value="" parent="1" edge="1" source="16" target="17">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="24" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="3: serialize flushed content" parent="1" vertex="1">
+          <mxGeometry x="529" y="597.0" width="192" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0;exitY=0.7494;entryX=1;entryY=0.7494;dashed=1;" value="" parent="1" edge="1" source="17" target="14">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontFamily=Helvetica;" value="4: file tải xuống" parent="1" vertex="1">
+          <mxGeometry x="129" y="809.5" width="592" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="27" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;dashed=1;" value="SEQ-18: định dạng hình ảnh là PROPOSAL (DEC-08)." parent="1" vertex="1">
+          <mxGeometry x="40" y="1080" width="970" height="80" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

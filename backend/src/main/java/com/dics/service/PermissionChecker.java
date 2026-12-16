@@ -7,6 +7,7 @@ import com.dics.entity.AccessPermission;
 import com.dics.entity.EffectiveRole;
 import com.dics.repository.DiagramAccessRepository;
 import com.dics.repository.DiagramRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -16,31 +17,55 @@ public class PermissionChecker {
 
     private final DiagramRepository diagramRepository;
     private final DiagramAccessRepository diagramAccessRepository;
+    private final MembershipCache membershipCache;
+
+    @Autowired
+    public PermissionChecker(DiagramRepository diagramRepository,
+                             DiagramAccessRepository diagramAccessRepository,
+                             MembershipCache membershipCache) {
+        this.diagramRepository = diagramRepository;
+        this.diagramAccessRepository = diagramAccessRepository;
+        this.membershipCache = membershipCache;
+    }
 
     public PermissionChecker(DiagramRepository diagramRepository,
                              DiagramAccessRepository diagramAccessRepository) {
-        this.diagramRepository = diagramRepository;
-        this.diagramAccessRepository = diagramAccessRepository;
+        this(diagramRepository, diagramAccessRepository, new MembershipCache(diagramAccessRepository));
     }
 
+    /**
+     * RAM-first role resolution (master §9.3, BR-33): cache hit -> no DB; miss ->
+     * exactly one DB lookup then cached. Owner is CACHED as OWNER too so the
+     * ephemeral cursor hot path ({@link #canViewCached}) is truly 0-DB for every
+     * member, including a cold owner. Semantics unchanged.
+     */
     public Optional<EffectiveRole> resolveEffectiveRole(String userId, Diagram diagram) {
         if (userId == null || diagram == null) {
             return Optional.empty();
         }
+        String diagramId = diagram.getId();
+        if (membershipCache.isCached(diagramId, userId)) {
+            return membershipCache.resolveCached(diagramId, userId);
+        }
         if (userId.equals(diagram.getOwnerId())) {
+            membershipCache.put(diagramId, userId, EffectiveRole.OWNER);
             return Optional.of(EffectiveRole.OWNER);
         }
-        Optional<DiagramAccess> access = diagramAccessRepository.findByDiagramIdAndUserId(diagram.getId(), userId);
-        if (access.isPresent()) {
-            AccessPermission p = access.get().getPermission();
-            if (p == AccessPermission.EDITOR) {
-                return Optional.of(EffectiveRole.EDITOR);
-            }
-            if (p == AccessPermission.VIEWER) {
-                return Optional.of(EffectiveRole.VIEWER);
-            }
-        }
-        return Optional.empty();
+        Optional<DiagramAccess> access = diagramAccessRepository.findByDiagramIdAndUserId(diagramId, userId);
+        Optional<EffectiveRole> role = access.map(a -> a.getPermission() == AccessPermission.EDITOR
+                ? EffectiveRole.EDITOR : EffectiveRole.VIEWER);
+        membershipCache.put(diagramId, userId, role.orElse(null));
+        return role;
+    }
+
+    /** Evict cached membership (grant/change/revoke/redeem/session end). */
+    public void evictMembership(String diagramId, String userId) {
+        membershipCache.evict(diagramId, userId);
+    }
+
+    /** Cache-only check used on the cursor/ephemeral hot path: MUST NOT hit the DB. */
+    public boolean canViewCached(String userId, String diagramId) {
+        return membershipCache.resolveCached(diagramId, userId).isPresent();
     }
 
     public boolean canView(String userId, Diagram diagram) {

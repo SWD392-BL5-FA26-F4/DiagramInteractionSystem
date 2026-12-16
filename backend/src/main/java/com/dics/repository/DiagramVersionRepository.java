@@ -20,4 +20,7 @@ public interface DiagramVersionRepository extends JpaRepository<DiagramVersion, 
 
     @Query("SELECT MAX(v.versionNumber) FROM DiagramVersion v WHERE v.diagramId = :diagramId")
     Optional<Integer> findMaxVersionNumber(@Param("diagramId") String diagramId);
+
+    Optional<com.dics.entity.DiagramVersion> findBySessionIdAndSource(String sessionId,
+                                                                       com.dics.entity.VersionSource source);
 }

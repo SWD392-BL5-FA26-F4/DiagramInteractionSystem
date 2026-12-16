@@ -86,6 +86,8 @@ public class AccessService {
                 })
                 .orElseGet(() -> new DiagramAccess(diagramId, target.getId(), permission));
         access = diagramAccessRepository.save(access);
+        // Membership changed: evict RAM entry so the next check re-resolves from DB once.
+        permissionChecker.evictMembership(diagramId, target.getId());
         return toEntryDto(access);
     }
 
@@ -106,6 +108,7 @@ public class AccessService {
         access.setPermission(newPermission);
         DiagramAccess saved = diagramAccessRepository.save(access);
 
+        permissionChecker.evictMembership(diagramId, access.getUserId());
         if (downgrade) {
             // DEC-09: downgraded user must leave the live session.
             String targetUserId = access.getUserId();
@@ -129,6 +132,7 @@ public class AccessService {
         diagramAccessRepository.deleteByDiagramIdAndUserId(diagramId, targetUserId);
         // Flush so the row is gone in this transaction before force-leave checks participation.
         diagramAccessRepository.flush();
+        permissionChecker.evictMembership(diagramId, targetUserId);
 
         // DEC-09: revoked user must leave the live session.
         collaborationService.forceLeaveUserFromDiagram(targetUserId, diagramId);
@@ -200,6 +204,7 @@ public class AccessService {
                 ? diagram.getSharePermission() : AccessPermission.VIEWER;
         DiagramAccess access = new DiagramAccess(diagram.getId(), userId, perm);
         diagramAccessRepository.save(access);
+        permissionChecker.evictMembership(diagram.getId(), userId);
         return new AccessDtos.RedeemResponse(diagram.getId(), perm.name(), perm.name());
     }
 

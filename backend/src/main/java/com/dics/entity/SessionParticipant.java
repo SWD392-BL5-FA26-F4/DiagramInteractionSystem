@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -11,7 +12,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "session_participants")
+@Table(name = "session_participants", indexes = {
+        @Index(name = "idx_participants_session_user", columnList = "sessionId,userId"),
+        @Index(name = "idx_participants_session_left", columnList = "sessionId,leftAt"),
+        @Index(name = "idx_participants_user_joined", columnList = "userId,joinedAt")
+})
 public class SessionParticipant {
 
     @Id

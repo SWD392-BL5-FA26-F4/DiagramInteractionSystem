@@ -18,7 +18,13 @@ public final class DiagramDtos {
     public record UpdateDiagramRequest(String name, String description) {
     }
 
-    public record SaveContentRequest(@NotBlank String content) {
+    /**
+     * Whole-document checkpoint (non-realtime path only, master §7.4): must carry the
+     * client's expected @Version + serverSeq; mismatch -> 409. Banned while a session
+     * is ACTIVE (the live RAM document is the truth then).
+     */
+    public record SaveContentRequest(@NotBlank String content, Long expectedVersion,
+                                     Long expectedServerSeq) {
     }
 
     public record ImportDiagramRequest(@NotBlank String name, String description,
@@ -69,7 +75,10 @@ public final class DiagramDtos {
             String shareToken,
             String sharePermission,
             Instant shareExpiresAt,
-            boolean isOwner) {
+            boolean isOwner,
+            long serverSeq,
+            long lastFlushedSeq,
+            Long objectVersion) {
 
         public static DiagramDetailDto from(Diagram d, EffectiveRole role) {
             boolean owner = role == EffectiveRole.OWNER;
@@ -82,7 +91,8 @@ public final class DiagramDtos {
                     owner ? d.getShareToken() : null,
                     owner && d.getSharePermission() != null ? d.getSharePermission().name() : null,
                     owner ? d.getShareExpiresAt() : null,
-                    owner);
+                    owner,
+                    d.getServerSeq(), d.getLastFlushedSeq(), d.getObjectVersion());
         }
     }
 

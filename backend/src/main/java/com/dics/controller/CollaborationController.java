@@ -30,11 +30,14 @@ public class CollaborationController {
         String status = collaborationService.getActiveSession(diagramId)
                 .map(s -> s.getStatus() != null ? s.getStatus().name() : null)
                 .orElse(null);
+        long[] seqs = collaborationService.joinSeqSnapshot(diagramId);
         return ApiResponse.ok(new CollaborationDtos.JoinResponse(
                 participant.getSessionId(),
                 participant.getId(),
                 participant.getRole(),
-                status));
+                status,
+                seqs[0],
+                seqs[1]));
     }
 
     @PostMapping("/leave")

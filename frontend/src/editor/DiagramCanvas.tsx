@@ -2,11 +2,19 @@ import { useId, useRef } from 'react'
 import type { RefObject } from 'react'
 import type { DiagramContent, DiagramObject } from './types'
 
-export interface RemoteCursor {
-  userId: string
-  name?: string
-  x: number
-  y: number
+/**
+ * Shared drag session (master v1.2 BR-27): the page mutates `originX/originY`
+ * to rebase an in-progress drag when a remote op touches the dragged object,
+ * and sets `cancelled` when the object was remotely deleted. The canvas reads
+ * the origin on every pointermove, so local delta is preserved on the new base.
+ */
+export interface DragSession {
+  objectId: string
+  originX: number
+  originY: number
+  offsetX: number
+  offsetY: number
+  cancelled: boolean
 }
 
 export interface DiagramCanvasProps {
@@ -16,8 +24,12 @@ export interface DiagramCanvasProps {
   onSelect: (id: string | null) => void
   onObjectChange: (obj: DiagramObject) => void
   onObjectDragMove?: (obj: DiagramObject) => void
+  /** Drag lifecycle for ephemeral ghost streaming + rebase (BR-27/35). */
+  onDragStart?: (obj: DiagramObject) => void
+  onDragGhost?: (obj: DiagramObject) => void
+  onDragEnd?: (obj: DiagramObject) => void
+  dragSessionRef?: React.MutableRefObject<DragSession | null>
   onCanvasClick?: (pos: { x: number; y: number }) => void
-  remoteCursors?: RemoteCursor[]
   connectMode?: boolean
   onConnectPick?: (id: string) => void
   svgRef?: RefObject<SVGSVGElement | null>
@@ -70,8 +82,11 @@ export default function DiagramCanvas(props: DiagramCanvasProps) {
     onSelect,
     onObjectChange,
     onObjectDragMove,
+    onDragStart,
+    onDragGhost,
+    onDragEnd,
+    dragSessionRef,
     onCanvasClick,
-    remoteCursors,
     connectMode,
     onConnectPick,
     svgRef,
@@ -79,6 +94,9 @@ export default function DiagramCanvas(props: DiagramCanvasProps) {
   } = props
 
   const internalSvgRef = useRef<SVGSVGElement | null>(null)
+  // Latest content for drag handlers (remote merges must not be clobbered).
+  const contentRef = useRef(content)
+  contentRef.current = content
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const gridId = `grid-${uid}`
   const arrowId = `arrow-${uid}`
@@ -104,22 +122,47 @@ export default function DiagramCanvas(props: DiagramCanvasProps) {
     const start = toSvgPoint(svg, evt)
     if (!start) return
     const orig = { ...obj }
-    const offsetX = start.x - obj.x
-    const offsetY = start.y - obj.y
+    const session: DragSession = {
+      objectId: obj.id,
+      originX: obj.x,
+      originY: obj.y,
+      offsetX: start.x - obj.x,
+      offsetY: start.y - obj.y,
+      cancelled: false,
+    }
+    if (dragSessionRef) dragSessionRef.current = session
+    onDragStart?.(obj)
     let last = obj
     let moved = false
 
     const onMove = (ev: PointerEvent) => {
+      if (session.cancelled) return
       const p = toSvgPoint(svg, ev)
       if (!p) return
       moved = true
-      last = { ...orig, x: Math.round(p.x - offsetX), y: Math.round(p.y - offsetY) }
+      // Rebase-safe: position = (possibly rebased) origin + grab offset delta.
+      // width/height/text/style come from the CURRENT object so a remote
+      // resize/text edit mid-drag is not clobbered on drop.
+      const current = contentRef.current.objects.find((o) => o.id === obj.id) ?? orig
+      last = {
+        ...current,
+        x: Math.round(session.originX + (p.x - start.x)),
+        y: Math.round(session.originY + (p.y - start.y)),
+      }
       onObjectDragMove?.(last)
+      onDragGhost?.(last)
     }
     const onUp = () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
-      if (moved) onObjectChange(last)
+      if (dragSessionRef && dragSessionRef.current === session) dragSessionRef.current = null
+      if (session.cancelled) return // remotely deleted: no commit, no resurrection (BR-27)
+      if (moved) {
+        onDragEnd?.(last)
+        onObjectChange(last)
+      } else {
+        onDragEnd?.(obj)
+      }
     }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
@@ -138,17 +181,22 @@ export default function DiagramCanvas(props: DiagramCanvasProps) {
       const p = toSvgPoint(svg, ev)
       if (!p) return
       moved = true
+      const current = contentRef.current.objects.find((o) => o.id === obj.id) ?? orig
       last = {
-        ...orig,
+        ...current,
         width: Math.max(20, Math.round(orig.width + (p.x - start.x))),
         height: Math.max(20, Math.round(orig.height + (p.y - start.y))),
       }
       onObjectDragMove?.(last)
+      onDragGhost?.(last)
     }
     const onUp = () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
-      if (moved) onObjectChange(last)
+      if (moved) {
+        onDragEnd?.(last)
+        onObjectChange(last)
+      }
     }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
@@ -358,16 +406,6 @@ export default function DiagramCanvas(props: DiagramCanvasProps) {
             }
           />
         ) : null}
-
-        {/* remote cursors */}
-        {(remoteCursors ?? []).map((c) => (
-          <g key={c.userId} transform={`translate(${c.x} ${c.y})`} pointerEvents="none">
-            <circle r={6} fill="#f59e0b" stroke="#ffffff" strokeWidth={1.5} />
-            <text x={10} y={-8} fontSize={12} fill="#92400e" fontWeight={600}>
-              {(c.name ?? c.userId).slice(0, 18)}
-            </text>
-          </g>
-        ))}
 
         {/* resize handle (after cursors so it stays on top) */}
         {selected && editable && selected.kind !== 'CONNECTOR' ? (

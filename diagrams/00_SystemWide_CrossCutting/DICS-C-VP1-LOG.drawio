@@ -1,44 +1,79 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
-  <diagram name="DICS-C-VP1-LOG Logical Viewpoint" id="pc-dics-c-vp1-log">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1200" math="0" shadow="0">
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-12-16T00:00:00.000Z" agent="DICS-COMET" version="24.0.0">
+  <diagram id="VP1-LOG Logical Viewpoint" name="VP1-LOG Logical Viewpoint">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1850" pageHeight="1000" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-<mxCell id="3" value="DICS-C-VP1-LOG — VP1 Logical Viewpoint (Item 11)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1200" height="30" as="geometry" /></mxCell>
-<mxCell id="4" value="Question answered: which components/layers exist and what are their structural relations? Dependencies flow downward; Infrastructure implements PersistenceGateway. (Process = VP2, deployment = VP3, data = VP4.)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=12;fontStyle=1;fontStyle=0;" vertex="1" parent="1"><mxGeometry x="40" y="54" width="1580" height="36" as="geometry" /></mxCell>
-<mxCell id="5" value="&lt;b&gt;Package PRESENTATION — boundary classes (D2a-02)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#111827;fontSize=13;align=center;verticalAlign=middle;verticalAlign=top;align=left;" vertex="1" parent="1"><mxGeometry x="60" y="100" width="1560" height="132" as="geometry" /></mxCell>
-<mxCell id="6" value="LoginSessionPage&lt;br/&gt;DiagramListWorkspacePage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="90" y="146" width="236" height="72" as="geometry" /></mxCell>
-<mxCell id="7" value="DiagramEditorPage&lt;br/&gt;DiagramTypeSelectorUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="342" y="146" width="236" height="72" as="geometry" /></mxCell>
-<mxCell id="8" value="CollaborationSessionUI&lt;br/&gt;PresencePanelUI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="594" y="146" width="236" height="72" as="geometry" /></mxCell>
-<mxCell id="9" value="ParticipantCursorLayer&lt;br/&gt;AutoSaveStatusIndicator" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="846" y="146" width="236" height="72" as="geometry" /></mxCell>
-<mxCell id="10" value="ShareAccessSettingsUI&lt;br/&gt;GrantAccessDialog" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="1098" y="146" width="236" height="72" as="geometry" /></mxCell>
-<mxCell id="11" value="VersionHistoryUI&lt;br/&gt;VersionCompareUI · RestoreVersionDialog" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="1350" y="146" width="236" height="72" as="geometry" /></mxCell>
-<mxCell id="12" value="&lt;b&gt;Package APPLICATION SERVICES — canonical controls (M1..M5 routing per ARCH-01)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#111827;fontSize=13;align=center;verticalAlign=middle;verticalAlign=top;align=left;" vertex="1" parent="1"><mxGeometry x="60" y="252" width="1560" height="132" as="geometry" /></mxCell>
-<mxCell id="13" value="M1 Access: AccessService&lt;br/&gt;PermissionChecker&lt;br/&gt;AuthenticationController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="90" y="298" width="287" height="72" as="geometry" /></mxCell>
-<mxCell id="14" value="M2 Diagram: DiagramControllerFacade&lt;br/&gt;DiagramEditorController&lt;br/&gt;CanvasController · DiagramObjectController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="393" y="298" width="287" height="72" as="geometry" /></mxCell>
-<mxCell id="15" value="M3 Collaboration: CollaborationService&lt;br/&gt;SessionParticipantService&lt;br/&gt;SynchronizationService · PresenceService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="696" y="298" width="287" height="72" as="geometry" /></mxCell>
-<mxCell id="16" value="M4 Version/AutoSave: VersionService&lt;br/&gt;AutoSaveService" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="999" y="298" width="287" height="72" as="geometry" /></mxCell>
-<mxCell id="17" value="M5 Registry/Storage: DiagramTypeRegistry&lt;br/&gt;DiagramStorageService&lt;br/&gt;PersistenceGateway (port)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="1302" y="298" width="287" height="72" as="geometry" /></mxCell>
-<mxCell id="18" value="&lt;b&gt;Package DOMAIN MODEL — 6 core entities only (D2a-03); Owner = Diagram.ownerId&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e5e7eb;strokeColor=#111827;fontSize=13;align=center;verticalAlign=middle;verticalAlign=top;align=left;" vertex="1" parent="1"><mxGeometry x="60" y="404" width="1560" height="116" as="geometry" /></mxCell>
-<mxCell id="19" value="User" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="90" y="450" width="236" height="56" as="geometry" /></mxCell>
-<mxCell id="20" value="Diagram&lt;br/&gt;(central; content + currentVersionId)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="342" y="450" width="236" height="56" as="geometry" /></mxCell>
-<mxCell id="21" value="DiagramVersion&lt;br/&gt;(immutable snapshot)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="594" y="450" width="236" height="56" as="geometry" /></mxCell>
-<mxCell id="22" value="DiagramSession" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="846" y="450" width="236" height="56" as="geometry" /></mxCell>
-<mxCell id="23" value="SessionParticipant&lt;br/&gt;(role snapshot at join)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="1098" y="450" width="236" height="56" as="geometry" /></mxCell>
-<mxCell id="24" value="DiagramAccess&lt;br/&gt;(no row for the Owner)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="1350" y="450" width="236" height="56" as="geometry" /></mxCell>
-<mxCell id="25" value="&lt;b&gt;Package INFRASTRUCTURE — adapters behind PersistenceGateway (PIM-neutral here; products only in VP3/PSM)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#111827;fontSize=13;align=center;verticalAlign=middle;verticalAlign=top;align=left;" vertex="1" parent="1"><mxGeometry x="60" y="540" width="1560" height="116" as="geometry" /></mxCell>
-<mxCell id="26" value="Persistence Store adapter&lt;br/&gt;(Diagram.content + history tables)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="90" y="586" width="489" height="56" as="geometry" /></mxCell>
-<mxCell id="27" value="File/Object Storage adapter&lt;br/&gt;(large snapshots/exports, ADR-03)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="595" y="586" width="489" height="56" as="geometry" /></mxCell>
-<mxCell id="28" value="Real-time Transport Channel adapter&lt;br/&gt;(Concurrent-State Synchronization)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="1100" y="586" width="489" height="56" as="geometry" /></mxCell>
-<mxCell id="29" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="6" target="14"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="30" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="7" target="14"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="31" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="8" target="14"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="32" value="operates on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="13" target="20"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="33" value="operates on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="14" target="20"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="34" value="operates on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="15" target="20"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="35" value="PersistenceGateway port implemented by" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;startArrow=none;fontSize=11;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="17" target="26"><mxGeometry relative="1" as="geometry" /></mxCell>
-<mxCell id="36" value="&lt;b&gt;Rules shown by this viewpoint:&lt;/b&gt; Presentation depends on Application, Application on Domain; Infrastructure is reached only through the PersistenceGateway port (dependency inversion); the 6 domain entities are never merged (Diagram / DiagramVersion / DiagramSession / SessionParticipant stay distinct). Logical structure only — concurrency is VP2-PROC, placement is VP3-DEP, storage layout is VP4-DATA." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#9a3412;fontSize=12;align=center;verticalAlign=middle;align=left;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="60" y="686" width="1560" height="92" as="geometry" /></mxCell>
+        <mxCell id="2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=20;fontStyle=1;fontFamily=Helvetica;" value="DICS — VP1-LOG Logical Viewpoint (Item 11)&lt;br&gt;DCD-01 v2 + ARCH v2; gồm boundary callback Spring ↔ sidecar (authz/flush)." parent="1" vertex="1">
+          <mxGeometry x="40" y="16" width="1770" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontSize=13;fontStyle=1;align=left;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;Client&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="40" y="110" width="430" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;DiagramEditorPage&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="65" y="180" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="5" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;CanvasController&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="65" y="290" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;CursorStore (rAF)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="65" y="400" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;OrderedBuffer + gap detection&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="65" y="510" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="8" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontSize=13;fontStyle=1;align=left;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;Collaboration Sidecar&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="500" y="110" width="430" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="9" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;LiveDocumentStore&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="525" y="180" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="10" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;SequenceService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="525" y="290" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="11" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;Y.Doc merge&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="525" y="400" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="12" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;Awareness relay&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="525" y="510" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="13" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontSize=13;fontStyle=1;align=left;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;Spring Boot (app)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="960" y="110" width="430" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="14" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;PermissionChecker&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="985" y="180" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="15" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;FlushScheduler&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="985" y="290" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="16" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;SessionGraceSweeper&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="985" y="400" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="17" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;VersionService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="985" y="510" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="18" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;AccessService&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="985" y="620" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="19" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontSize=13;fontStyle=1;align=left;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;Data&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1420" y="110" width="430" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="20" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;Diagram (flushed)&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1445" y="180" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="21" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;DiagramSession.tempSnapshot&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1445" y="290" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="22" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;DiagramVersion&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1445" y="400" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="23" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=center;verticalAlign=middle;fontFamily=Helvetica;" value="&lt;b&gt;SessionParticipant audit&lt;/b&gt;" parent="1" vertex="1">
+          <mxGeometry x="1445" y="510" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="24" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;fontFamily=Helvetica;" value="Luồng structural chính: client→sidecar (Yjs sync) · sidecar→Spring (authz callback trước khi áp) · Spring→DB (FlushScheduler là writer duy nhất). Membership RAM cache ở Spring là authz truth; Awareness là online-list truth." parent="1" vertex="1">
+          <mxGeometry x="40" y="790" width="1770" height="80" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Shared helper for the Diagram Content Schema v1 (contract for sync/compare/import/export):
@@ -148,6 +149,54 @@ public final class DiagramContentHelper {
     /** Ids present in the content, keyed lookup helper for compare. */
     public static Iterator<JsonNode> objects(String contentJson) {
         return requireObjectsArray(parseContent(contentJson)).elements();
+    }
+
+    /**
+     * Field-level patch application for v1.2 minimized ops (BR-26/27):
+     * sets only the named top-level fields on the target object. Receivers (and
+     * this server mirror) merge per field; MOVE sends only {x,y}.
+     */
+    public static String applyPatch(String contentJson, String objectId, JsonNode fields) {
+        if (objectId == null || objectId.isBlank()) {
+            throw ApiException.badRequest("PATCH_OBJECT requires objectId");
+        }
+        if (fields == null || !fields.isObject()) {
+            throw ApiException.badRequest("PATCH_OBJECT requires a fields object");
+        }
+        ObjectNode root = mutableRoot(contentJson);
+        ArrayNode objects = requireObjectsArray(root);
+        for (JsonNode node : objects) {
+            if (node.isObject() && objectId.equals(node.path("id").asText(null))) {
+                ObjectNode target = (ObjectNode) node;
+                Iterator<Map.Entry<String, JsonNode>> it = fields.fields();
+                while (it.hasNext()) {
+                    Map.Entry<String, JsonNode> e = it.next();
+                    // id is identity, never patched; deletions use DELETE_OBJECT.
+                    if ("id".equals(e.getKey()) || e.getValue() == null || e.getValue().isNull()) {
+                        continue;
+                    }
+                    target.set(e.getKey(), e.getValue());
+                }
+                break;
+            }
+        }
+        return write(root);
+    }
+
+    /** Stable SHA-256 hex of the canonical content string (null-safe). */
+    public static String hashContent(String contentJson) {
+        String value = contentJson != null ? contentJson : "";
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(hash.length * 2);
+            for (byte b : hash) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            return Integer.toHexString(value.hashCode());
+        }
     }
 
     private static ObjectNode mutableRoot(String contentJson) {

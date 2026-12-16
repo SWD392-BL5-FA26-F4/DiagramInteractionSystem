@@ -21,11 +21,16 @@ public final class VersionDtos {
             String description,
             String createdBy,
             String createdByName,
-            Instant createdAt) {
+            Instant createdAt,
+            String source,
+            String sessionId,
+            long serverSeq) {
 
         public static VersionSummaryDto from(DiagramVersion v, String createdByName) {
             return new VersionSummaryDto(v.getId(), v.getDiagramId(), v.getVersionNumber(),
-                    v.getDescription(), v.getCreatedBy(), createdByName, v.getCreatedAt());
+                    v.getDescription(), v.getCreatedBy(), createdByName, v.getCreatedAt(),
+                    v.getSource() != null ? v.getSource().name() : null,
+                    v.getSessionId(), v.getServerSeq());
         }
     }
 
@@ -37,11 +42,16 @@ public final class VersionDtos {
             String createdBy,
             String createdByName,
             Instant createdAt,
-            String snapshot) {
+            String snapshot,
+            String source,
+            String sessionId,
+            long serverSeq) {
 
         public static VersionDetailDto from(DiagramVersion v, String createdByName) {
             return new VersionDetailDto(v.getId(), v.getDiagramId(), v.getVersionNumber(),
-                    v.getDescription(), v.getCreatedBy(), createdByName, v.getCreatedAt(), v.getSnapshot());
+                    v.getDescription(), v.getCreatedBy(), createdByName, v.getCreatedAt(), v.getSnapshot(),
+                    v.getSource() != null ? v.getSource().name() : null,
+                    v.getSessionId(), v.getServerSeq());
         }
     }
 
