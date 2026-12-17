@@ -1,15 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiErrorMessage, redeemShareToken } from '../api/client'
+import { loginPath, registerPath } from '../navigation/returnTo'
 import { useAuthStore } from '../store/authStore'
 
-/** Redeeming a share link requires login (DEC-04); redemption is explicit (button), not automatic. */
+/** A share link creates access only after the authenticated recipient redeems it. */
 export default function ShareRedeemPage() {
   const { token } = useParams<{ token: string }>()
   const navigate = useNavigate()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const returnTo = token ? `/share/${token}` : '/workspace'
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const autoRedeemAttempted = useRef(false)
+
+  useEffect(() => {
+    if (!isAuthenticated || !token || autoRedeemAttempted.current) return
+    autoRedeemAttempted.current = true
+    void onRedeem()
+  }, [isAuthenticated, token])
 
   async function onRedeem() {
     if (!token) return
@@ -54,11 +63,11 @@ export default function ShareRedeemPage() {
               it.
             </p>
             <p className="text-sm">
-              <Link className="underline" to="/login">
+              <Link className="underline" to={loginPath(returnTo)}>
                 Go to login
               </Link>{' '}
               or{' '}
-              <Link className="underline" to="/register">
+              <Link className="underline" to={registerPath(returnTo)}>
                 register
               </Link>
             </p>

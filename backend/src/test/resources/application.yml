@@ -17,8 +17,21 @@ spring:
         physical_naming_strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
   flyway:
     enabled: false
+  mail:
+    host: localhost
+    port: 3025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
 
 app:
+  frontend-url: http://localhost:5173
+  google:
+    client-id: test-google-client
+    client-secret: test-google-secret
+    redirect-uri: http://localhost:8080/api/auth/google/callback
+  mail:
+    from: test@dics.local
   jwt:
     secret: test-secret-at-least-32-bytes-long-0123456789
     expiration-ms: 86400000

@@ -9,6 +9,7 @@ import {
   importDiagram,
   listDiagrams,
   logout,
+  redeemShareToken,
   type DiagramSummary,
   type DiagramTypeDef,
 } from '../api/client'
@@ -20,6 +21,8 @@ const ROLE_BADGE_CLASSES: Record<string, string> = {
   EDITOR: 'bg-blue-100 text-blue-800',
   VIEWER: 'bg-slate-200 text-slate-700',
 }
+
+type WorkspaceTab = 'MINE' | 'SHARED'
 
 function formatDate(value: string): string {
   const d = new Date(value)
@@ -56,8 +59,12 @@ export default function WorkspacePage() {
 
   const [types, setTypes] = useState<DiagramTypeDef[]>(FALLBACK_TYPES)
   const [diagrams, setDiagrams] = useState<DiagramSummary[]>([])
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('MINE')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [joinCode, setJoinCode] = useState('')
+  const [joining, setJoining] = useState(false)
+  const [joinNotice, setJoinNotice] = useState<string | null>(null)
 
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -190,7 +197,30 @@ export default function WorkspacePage() {
     }
   }
 
+  async function onJoinByCode(e: FormEvent) {
+    e.preventDefault()
+    const code = joinCode.trim()
+    if (!code) return
+    setJoining(true)
+    setError(null)
+    setJoinNotice(null)
+    try {
+      const result = await redeemShareToken(code)
+      setJoinCode('')
+      setActiveTab('SHARED')
+      setJoinNotice(`Invite redeemed with ${result.myRole} access.`)
+      await loadDiagrams(debouncedSearch)
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not redeem invite code'))
+    } finally {
+      setJoining(false)
+    }
+  }
+
   const typeNameById = new Map(types.map((t) => [t.typeId, t.name]))
+  const myDiagrams = diagrams.filter((d) => d.myRole === 'OWNER')
+  const sharedDiagrams = diagrams.filter((d) => d.myRole !== 'OWNER')
+  const visibleDiagrams = activeTab === 'MINE' ? myDiagrams : sharedDiagrams
 
   return (
     <main className="mx-auto max-w-5xl p-6">
@@ -207,6 +237,11 @@ export default function WorkspacePage() {
       {error && (
         <p className="mt-4 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
           {error}
+        </p>
+      )}
+      {joinNotice && (
+        <p className="mt-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">
+          {joinNotice}
         </p>
       )}
 
@@ -250,6 +285,22 @@ export default function WorkspacePage() {
             onChange={onImportFile}
           />
         </label>
+        <form className="flex items-center gap-2" onSubmit={onJoinByCode}>
+          <input
+            className="rounded border bg-white px-3 py-2 text-sm"
+            placeholder="Invite code"
+            value={joinCode}
+            onChange={(e) => setJoinCode(e.target.value)}
+            aria-label="Invite code"
+          />
+          <button
+            className="rounded border border-slate-300 px-3 py-2 text-sm disabled:opacity-50"
+            type="submit"
+            disabled={joining || !joinCode.trim()}
+          >
+            {joining ? 'Joining…' : 'Join'}
+          </button>
+        </form>
         {importing && <span className="text-sm text-slate-600">Importing…</span>}
       </section>
 
@@ -299,16 +350,39 @@ export default function WorkspacePage() {
         </form>
       )}
 
-      <section className="mt-6">
+      <div className="mt-6 flex gap-1 border-b border-slate-200" role="tablist" aria-label="Workspace diagrams">
+        <button
+          className={`px-4 py-2 text-sm font-medium ${activeTab === 'MINE' ? 'border-b-2 border-slate-900 text-slate-900' : 'text-slate-500'}`}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'MINE'}
+          onClick={() => setActiveTab('MINE')}
+        >
+          My diagrams ({myDiagrams.length})
+        </button>
+        <button
+          className={`px-4 py-2 text-sm font-medium ${activeTab === 'SHARED' ? 'border-b-2 border-slate-900 text-slate-900' : 'text-slate-500'}`}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'SHARED'}
+          onClick={() => setActiveTab('SHARED')}
+        >
+          Shared with me ({sharedDiagrams.length})
+        </button>
+      </div>
+
+      <section className="mt-4">
         {loading ? (
           <p className="text-sm text-slate-600">Loading diagrams…</p>
-        ) : diagrams.length === 0 ? (
+        ) : visibleDiagrams.length === 0 ? (
           <p className="rounded bg-white p-6 text-center text-sm text-slate-600 shadow">
-            No diagrams found. Create a new diagram or import one to get started.
+            {activeTab === 'MINE'
+              ? 'No owned diagrams found. Create a new diagram or import one to get started.'
+              : 'No shared diagrams yet. Open a share link or enter an invite code.'}
           </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {diagrams.map((d) => (
+            {visibleDiagrams.map((d) => (
               <li key={d.diagramId} className="rounded bg-white p-4 shadow">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-medium">{d.name}</h3>

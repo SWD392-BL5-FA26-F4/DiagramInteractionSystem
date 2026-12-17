@@ -1,13 +1,24 @@
 package com.dics;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.dics.auth.AuthService;
+import com.dics.entity.AuthProvider;
+import com.dics.entity.User;
+import com.dics.repository.DiagramInvitationRepository;
+import com.dics.repository.UserRepository;
+import com.dics.service.EmailNotificationService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+
+import java.time.Instant;
+import java.util.Map;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,6 +26,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 
 /**
  * End-to-end flow over the frozen contract: register/login (JWT), create diagram
@@ -27,8 +47,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class ApiFlowTest {
 
+    @MockBean
+    private EmailNotificationService emailNotificationService;
+
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private AuthService authService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private DiagramInvitationRepository diagramInvitationRepository;
 
     @Autowired
     private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
@@ -140,6 +172,9 @@ class ApiFlowTest {
                 + "\"style\":{\"fill\":\"#fff\",\"stroke\":\"#000\",\"fontSize\":14},\"properties\":{},"
                 + "\"sourceId\":null,\"targetId\":null}],\"viewport\":{\"x\":0,\"y\":0,\"zoom\":1}}";
 
+        verify(emailNotificationService, atLeastOnce()).sendDiagramShared(
+                eq("viewer@test.local"), anyString(), eq("VIEWER"), contains("/diagrams/"), anyString());
+
         // Viewer cannot autosave content (BR-08/19)
         mockMvc.perform(put("/api/diagrams/" + diagramId + "/content")
                         .header("Authorization", auth(viewerToken))
@@ -247,11 +282,18 @@ class ApiFlowTest {
                         .content("{\"token\":\"" + token + "\"}"))
                 .andExpect(status().isUnauthorized());
         String lateToken = registerAndToken("late@test.local");
+        mockMvc.perform(get("/api/diagrams").header("Authorization", auth(lateToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(0));
         mockMvc.perform(post("/api/share/redeem").header("Authorization", auth(lateToken))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"token\":\"" + token + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.myRole").value("VIEWER"));
+        mockMvc.perform(get("/api/diagrams").header("Authorization", auth(lateToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].myRole").value("VIEWER"));
         // Revoked link no longer redeems
         mockMvc.perform(delete("/api/diagrams/" + diagramId + "/share-link")
                         .header("Authorization", auth(ownerToken)))
@@ -305,5 +347,108 @@ class ApiFlowTest {
                 .andExpect(jsonPath("$.data.length()").value(0));
         mockMvc.perform(get("/api/diagrams/" + diagramId).header("Authorization", auth(stranger)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void passwordResetUsesSixCharacterCodeAndUpdatesPassword() throws Exception {
+        registerAndToken("reset@test.local");
+        clearInvocations(emailNotificationService);
+
+        mockMvc.perform(post("/api/auth/password/forgot").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", "missing@test.local"))))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/api/auth/password/forgot").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", "reset@test.local"))))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<String> codeCaptor = ArgumentCaptor.forClass(String.class);
+        verify(emailNotificationService).sendPasswordResetCode(eq("reset@test.local"), codeCaptor.capture());
+        String code = codeCaptor.getValue();
+        assertTrue(code.matches("[A-Z2-9]{6}"));
+
+        mockMvc.perform(post("/api/auth/password/reset").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "reset@test.local",
+                                "code", code,
+                                "newPassword", "new-secret-123"))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "reset@test.local", "password", "secret123"))))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "reset@test.local", "password", "new-secret-123"))))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void firstGoogleLoginCreatesPasswordlessAccountAndStoresTokens() {
+        AuthService.AuthResult first = authService.googleLogin(
+                "google-subject-1", "google-user@test.local", "Google User",
+                "google-access-1", "google-refresh-1", Instant.now().plusSeconds(3600));
+        assertTrue(first.accessToken() != null && !first.accessToken().isBlank());
+
+        User created = userRepository.findByEmail("google-user@test.local").orElseThrow();
+        assertNull(created.getPasswordHash());
+        assertEquals(AuthProvider.GOOGLE, created.getAuthProvider());
+        assertEquals("google-subject-1", created.getGoogleSubject());
+        assertEquals("google-access-1", created.getGoogleAccessToken());
+        assertEquals("google-refresh-1", created.getGoogleRefreshToken());
+
+        authService.googleLogin(
+                "google-subject-1", "google-user@test.local", "Google User",
+                "google-access-2", null, Instant.now().plusSeconds(7200));
+        User updated = userRepository.findByEmail("google-user@test.local").orElseThrow();
+        assertEquals(created.getId(), updated.getId());
+        assertEquals("google-access-2", updated.getGoogleAccessToken());
+        assertEquals("google-refresh-1", updated.getGoogleRefreshToken());
+    }
+
+    @Test
+    void emailInvitationForUnregisteredUserBecomesAccessAfterAcceptance() throws Exception {
+        String ownerToken = registerAndToken("invite-owner@test.local");
+        MvcResult created = mockMvc.perform(post("/api/diagrams")
+                        .header("Authorization", auth(ownerToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Invite diagram", "description", "", "diagramType", "USE_CASE_DIAGRAM"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        String diagramId = objectMapper.readTree(created.getResponse().getContentAsString())
+                .path("data").path("diagramId").asText();
+
+        mockMvc.perform(post("/api/diagrams/" + diagramId + "/access")
+                        .header("Authorization", auth(ownerToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "future-editor@test.local", "permission", "EDITOR"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("PENDING"));
+
+        String invitationToken = diagramInvitationRepository
+                .findByDiagramIdAndEmail(diagramId, "future-editor@test.local").orElseThrow().getToken();
+        String inviteeToken = registerAndToken("future-editor@test.local");
+        mockMvc.perform(post("/api/share/invitation")
+                        .header("Authorization", auth(inviteeToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("token", invitationToken))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.myRole").value("EDITOR"));
+        mockMvc.perform(get("/api/diagrams").header("Authorization", auth(inviteeToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].myRole").value("EDITOR"));
+    }
+
+    @Test
+    void googleLoginStartRedirectsToGoogleWhenConfigured() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/auth/google/start"))
+                .andExpect(status().isFound())
+                .andReturn();
+        String location = result.getResponse().getRedirectedUrl();
+        assertTrue(location != null && location.startsWith("https://accounts.google.com/o/oauth2/v2/auth"));
     }
 }

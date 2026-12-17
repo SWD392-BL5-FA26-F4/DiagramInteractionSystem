@@ -1,10 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { apiErrorMessage, login } from '../api/client'
 import { useAuthStore } from '../store/authStore'
+import { registerPath, safeReturnTo } from '../navigation/returnTo'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const returnTo = safeReturnTo(searchParams.get('returnTo'))
   const setSession = useAuthStore((s) => s.setSession)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,7 +22,7 @@ export default function LoginPage() {
       const { token, user } = await login(email.trim(), password)
       if (!token) throw new Error('Server did not return an access token')
       setSession(token, user)
-      navigate('/workspace', { replace: true })
+      navigate(returnTo, { replace: true })
     } catch (err) {
       setError(apiErrorMessage(err, 'Invalid email or password'))
     } finally {
@@ -59,9 +62,22 @@ export default function LoginPage() {
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <button
+          className="w-full rounded border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 disabled:opacity-50"
+          type="button"
+          disabled={busy}
+          onClick={() => window.location.assign(`/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`)}
+        >
+          Continue with Google
+        </button>
+        <p className="text-center text-sm">
+          <Link className="underline" to="/forgot-password">
+            Forgot password?
+          </Link>
+        </p>
         <p className="text-sm">
           No account?{' '}
-          <Link className="underline" to="/register">
+          <Link className="underline" to={registerPath(returnTo)}>
             Register
           </Link>
         </p>

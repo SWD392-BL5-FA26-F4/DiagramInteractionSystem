@@ -26,4 +26,11 @@ public class ShareRedeemController {
             @Valid @RequestBody AccessDtos.RedeemRequest req) {
         return ApiResponse.ok(accessService.redeemShareLink(userId, req.token()));
     }
+
+    @PostMapping("/invitation")
+    public ApiResponse<AccessDtos.RedeemResponse> redeemInvitation(
+            @AuthenticationPrincipal String userId,
+            @Valid @RequestBody AccessDtos.InvitationRedeemRequest req) {
+        return ApiResponse.ok(accessService.redeemInvitation(userId, req.token()));
+    }
 }

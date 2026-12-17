@@ -22,4 +22,13 @@ public final class AuthDtos {
 
     public record AuthResponseDto(String accessToken, UserDtos.UserDto user) {
     }
+
+    public record ForgotPasswordRequest(@NotBlank @Email String email) {
+    }
+
+    public record ResetPasswordRequest(
+            @NotBlank @Email String email,
+            @NotBlank @Size(min = 6, max = 6) String code,
+            @NotBlank @Size(min = 6, max = 72) String newPassword) {
+    }
 }

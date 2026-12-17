@@ -33,7 +33,7 @@ api.interceptors.response.use(
   (error) => {
     const status = error?.response?.status as number | undefined
     const url = String(error?.config?.url ?? '')
-    const isAuthEndpoint = url.includes('/api/auth/login') || url.includes('/api/auth/register')
+    const isAuthEndpoint = url.startsWith('/api/auth/')
     if (status === 401 && !isAuthEndpoint) {
       setToken(null)
       if (window.location.pathname !== '/login') window.location.assign('/login')
@@ -122,6 +122,14 @@ export async function logout(): Promise<void> {
   }
 }
 
+export async function forgotPassword(email: string): Promise<void> {
+  await unwrap<unknown>(api.post<ApiEnvelope<unknown>>('/api/auth/password/forgot', { email }))
+}
+
+export async function resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+  await unwrap<unknown>(api.post<ApiEnvelope<unknown>>('/api/auth/password/reset', { email, code, newPassword }))
+}
+
 export function apiErrorMessage(error: unknown, fallback = 'Request failed'): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { message?: string; error?: string } | undefined
@@ -176,11 +184,12 @@ export interface DiagramDetail extends DiagramSummary {
 export interface AccessEntry {
   accessId: string
   diagramId: string
-  userId: string
+  userId: string | null
   fullName: string
   email: string
   permission: string
   grantedAt: string
+  status: 'ACTIVE' | 'PENDING' | 'ACCEPTED' | 'REVOKED'
 }
 
 export interface ShareLink {
@@ -391,6 +400,10 @@ export async function deleteShareLink(id: string): Promise<void> {
 
 export function redeemShareToken(token: string): Promise<RedeemResult> {
   return unwrap<RedeemResult>(api.post<ApiEnvelope<RedeemResult>>('/api/share/redeem', { token }))
+}
+
+export function redeemInvitation(token: string): Promise<RedeemResult> {
+  return unwrap<RedeemResult>(api.post<ApiEnvelope<RedeemResult>>('/api/share/invitation', { token }))
 }
 
 // ---------------------------------------------------------------------------

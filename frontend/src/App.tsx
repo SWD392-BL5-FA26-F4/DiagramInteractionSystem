@@ -6,6 +6,9 @@ import RegisterPage from './pages/RegisterPage'
 import WorkspacePage from './pages/WorkspacePage'
 import DiagramEditorPage from './pages/DiagramEditorPage'
 import ShareRedeemPage from './pages/ShareRedeemPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import OAuthCallbackPage from './pages/OAuthCallbackPage'
+import InviteRedeemPage from './pages/InviteRedeemPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
@@ -25,8 +28,11 @@ export default function App() {
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
         {/* Only public entry; redemption itself requires auth (DEC-04), enforced in page. */}
         <Route path="/share/:token" element={<ShareRedeemPage />} />
+        <Route path="/invite/:token" element={<InviteRedeemPage />} />
         <Route
           path="/workspace"
           element={

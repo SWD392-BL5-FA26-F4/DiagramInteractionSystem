@@ -1,10 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { apiErrorMessage, register } from '../api/client'
 import { useAuthStore } from '../store/authStore'
+import { loginPath, safeReturnTo } from '../navigation/returnTo'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const returnTo = safeReturnTo(searchParams.get('returnTo'))
   const setSession = useAuthStore((s) => s.setSession)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -20,7 +23,7 @@ export default function RegisterPage() {
       const { token, user } = await register(fullName.trim(), email.trim(), password)
       if (!token) throw new Error('Server did not return an access token')
       setSession(token, user)
-      navigate('/workspace', { replace: true })
+      navigate(returnTo, { replace: true })
     } catch (err) {
       setError(apiErrorMessage(err, 'Registration failed'))
     } finally {
@@ -72,7 +75,7 @@ export default function RegisterPage() {
         </button>
         <p className="text-sm">
           Already have an account?{' '}
-          <Link className="underline" to="/login">
+          <Link className="underline" to={loginPath(returnTo)}>
             Login
           </Link>
         </p>

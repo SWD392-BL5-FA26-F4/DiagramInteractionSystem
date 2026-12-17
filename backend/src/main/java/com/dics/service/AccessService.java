@@ -5,16 +5,23 @@ import com.dics.dto.AccessDtos;
 import com.dics.entity.AccessPermission;
 import com.dics.entity.Diagram;
 import com.dics.entity.DiagramAccess;
+import com.dics.entity.DiagramInvitation;
+import com.dics.entity.InvitationStatus;
 import com.dics.entity.User;
 import com.dics.repository.DiagramAccessRepository;
+import com.dics.repository.DiagramInvitationRepository;
 import com.dics.repository.DiagramRepository;
 import com.dics.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -30,25 +37,36 @@ import java.util.UUID;
 @Transactional
 public class AccessService {
 
+    private static final Logger log = LoggerFactory.getLogger(AccessService.class);
+
     private final DiagramRepository diagramRepository;
     private final DiagramAccessRepository diagramAccessRepository;
+    private final DiagramInvitationRepository diagramInvitationRepository;
     private final UserRepository userRepository;
     private final PermissionChecker permissionChecker;
     private final CollaborationService collaborationService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final EmailNotificationService emailService;
+    private final String frontendUrl;
 
     public AccessService(DiagramRepository diagramRepository,
                          DiagramAccessRepository diagramAccessRepository,
+                         DiagramInvitationRepository diagramInvitationRepository,
                          UserRepository userRepository,
                          PermissionChecker permissionChecker,
                          CollaborationService collaborationService,
-                         SimpMessagingTemplate messagingTemplate) {
+                         SimpMessagingTemplate messagingTemplate,
+                         EmailNotificationService emailService,
+                         @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
         this.diagramRepository = diagramRepository;
         this.diagramAccessRepository = diagramAccessRepository;
+        this.diagramInvitationRepository = diagramInvitationRepository;
         this.userRepository = userRepository;
         this.permissionChecker = permissionChecker;
         this.collaborationService = collaborationService;
         this.messagingTemplate = messagingTemplate;
+        this.emailService = emailService;
+        this.frontendUrl = frontendUrl.replaceAll("/+$", "");
     }
 
     // ---------- list ----------
@@ -57,9 +75,12 @@ public class AccessService {
     public List<AccessDtos.AccessEntryDto> listAccess(String userId, String diagramId) {
         Diagram diagram = loadDiagram(diagramId);
         permissionChecker.assertOwner(userId, diagram);
-        return diagramAccessRepository.findByDiagramId(diagramId).stream()
-                .map(this::toEntryDto)
-                .toList();
+        List<AccessDtos.AccessEntryDto> entries = new ArrayList<>(diagramAccessRepository.findByDiagramId(diagramId)
+                .stream().map(this::toEntryDto).toList());
+        entries.addAll(diagramInvitationRepository
+                .findByDiagramIdAndStatus(diagramId, InvitationStatus.PENDING)
+                .stream().map(this::toInvitationDto).toList());
+        return entries;
     }
 
     // ---------- grant ----------
@@ -70,24 +91,54 @@ public class AccessService {
         permissionChecker.assertOwner(userId, diagram);
 
         AccessPermission permission = parsePermission(req != null ? req.permission() : null);
-        String email = req != null ? req.email() : null;
-        User target = userRepository.findByEmail(email)
-                .orElseThrow(() -> ApiException.notFound("User not found"));
+        String email = req != null && req.email() != null ? req.email().trim().toLowerCase() : null;
+        if (email == null || email.isBlank()) {
+            throw ApiException.badRequest("Email is required");
+        }
+        String inviterName = userRepository.findById(userId).map(User::getFullName).orElse("");
+        var target = userRepository.findByEmail(email);
+        if (target.isEmpty()) {
+            DiagramInvitation invitation = diagramInvitationRepository
+                    .findByDiagramIdAndEmail(diagramId, email)
+                    .orElseGet(() -> new DiagramInvitation(
+                            diagramId, email, permission, userId, Instant.now().plus(Duration.ofDays(7))));
+            invitation.prepareInvite(permission, userId, Instant.now().plus(Duration.ofDays(7)));
+            invitation = diagramInvitationRepository.save(invitation);
+            try {
+                emailService.sendDiagramInvitation(email, diagram.getName(), permission.name(),
+                        frontendUrl + "/invite/" + invitation.getToken(), inviterName);
+            } catch (RuntimeException ex) {
+                log.warn("Could not send diagram invitation email for diagram {}", diagramId);
+            }
+            return toInvitationDto(invitation);
+        }
 
-        if (target.getId().equals(diagram.getOwnerId())) {
+        User invitedUser = target.get();
+        if (invitedUser.getId().equals(diagram.getOwnerId())) {
             throw ApiException.conflict("Owner already has full access");
         }
 
         DiagramAccess access = diagramAccessRepository
-                .findByDiagramIdAndUserId(diagramId, target.getId())
+                .findByDiagramIdAndUserId(diagramId, invitedUser.getId())
                 .map(existing -> {
                     existing.setPermission(permission);
                     return existing;
                 })
-                .orElseGet(() -> new DiagramAccess(diagramId, target.getId(), permission));
+                .orElseGet(() -> new DiagramAccess(diagramId, invitedUser.getId(), permission));
         access = diagramAccessRepository.save(access);
+        diagramInvitationRepository.findByDiagramIdAndEmail(diagramId, email).ifPresent(invitation -> {
+            invitation.setStatus(InvitationStatus.ACCEPTED);
+            invitation.setAcceptedAt(Instant.now());
+            diagramInvitationRepository.save(invitation);
+        });
         // Membership changed: evict RAM entry so the next check re-resolves from DB once.
-        permissionChecker.evictMembership(diagramId, target.getId());
+        permissionChecker.evictMembership(diagramId, invitedUser.getId());
+        try {
+            emailService.sendDiagramShared(invitedUser.getEmail(), diagram.getName(), permission.name(),
+                    frontendUrl + "/diagrams/" + diagramId, inviterName);
+        } catch (RuntimeException ex) {
+            log.warn("Could not send diagram share email for diagram {}", diagramId);
+        }
         return toEntryDto(access);
     }
 
@@ -99,6 +150,13 @@ public class AccessService {
         permissionChecker.assertOwner(userId, diagram);
 
         AccessPermission newPermission = parsePermission(req != null ? req.permission() : null);
+        DiagramInvitation invitation = diagramInvitationRepository.findById(accessId)
+                .filter(inv -> diagramId.equals(inv.getDiagramId()))
+                .orElse(null);
+        if (invitation != null) {
+            invitation.setPermission(newPermission);
+            return toInvitationDto(diagramInvitationRepository.save(invitation));
+        }
         DiagramAccess access = loadAccess(diagramId, accessId);
 
         AccessPermission oldPermission = access.getPermission();
@@ -126,6 +184,14 @@ public class AccessService {
         Diagram diagram = loadDiagram(diagramId);
         permissionChecker.assertOwner(userId, diagram);
 
+        DiagramInvitation invitation = diagramInvitationRepository.findById(accessId)
+                .filter(inv -> diagramId.equals(inv.getDiagramId()))
+                .orElse(null);
+        if (invitation != null) {
+            invitation.setStatus(InvitationStatus.REVOKED);
+            diagramInvitationRepository.save(invitation);
+            return;
+        }
         DiagramAccess access = loadAccess(diagramId, accessId);
         String targetUserId = access.getUserId();
 
@@ -192,6 +258,8 @@ public class AccessService {
             return new AccessDtos.RedeemResponse(diagram.getId(), null, "OWNER");
         }
 
+        markMatchingInvitationAccepted(diagram.getId(), userId);
+
         // Existing access: return as-is, never downgrade (may be EDITOR > link VIEWER).
         var existing = diagramAccessRepository.findByDiagramIdAndUserId(diagram.getId(), userId);
         if (existing.isPresent()) {
@@ -208,11 +276,67 @@ public class AccessService {
         return new AccessDtos.RedeemResponse(diagram.getId(), perm.name(), perm.name());
     }
 
+    public AccessDtos.RedeemResponse redeemInvitation(String userId, String token) {
+        permissionChecker.assertAuthenticated(userId);
+        if (token == null || token.isBlank()) {
+            throw ApiException.badRequest("Invitation token is required");
+        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> ApiException.unauthorized("Authenticated user not found"));
+        DiagramInvitation invitation = diagramInvitationRepository.findByToken(token)
+                .orElseThrow(() -> ApiException.notFound("Invitation not found"));
+        if (invitation.getStatus() != InvitationStatus.PENDING) {
+            throw ApiException.badRequest("Invitation is no longer active");
+        }
+        if (invitation.getExpiresAt().isBefore(Instant.now())) {
+            throw ApiException.forbidden("Invitation has expired");
+        }
+        if (user.getEmail() == null || !invitation.getEmail().equalsIgnoreCase(user.getEmail())) {
+            throw ApiException.forbidden("This invitation belongs to another email address");
+        }
+
+        Diagram diagram = loadDiagram(invitation.getDiagramId());
+        if (userId.equals(diagram.getOwnerId())) {
+            invitation.setStatus(InvitationStatus.ACCEPTED);
+            invitation.setAcceptedAt(Instant.now());
+            diagramInvitationRepository.save(invitation);
+            return new AccessDtos.RedeemResponse(diagram.getId(), null, "OWNER");
+        }
+
+        AccessPermission permission = invitation.getPermission();
+        DiagramAccess access = diagramAccessRepository.findByDiagramIdAndUserId(diagram.getId(), userId)
+                .map(existing -> {
+                    if (existing.getPermission() != AccessPermission.EDITOR) {
+                        existing.setPermission(permission);
+                    }
+                    return existing;
+                })
+                .orElseGet(() -> new DiagramAccess(diagram.getId(), userId, permission));
+        access = diagramAccessRepository.save(access);
+        invitation.setStatus(InvitationStatus.ACCEPTED);
+        invitation.setAcceptedAt(Instant.now());
+        diagramInvitationRepository.save(invitation);
+        permissionChecker.evictMembership(diagram.getId(), userId);
+        String role = access.getPermission() != null ? access.getPermission().name() : permission.name();
+        return new AccessDtos.RedeemResponse(diagram.getId(), role, role);
+    }
+
     // ---------- helpers ----------
 
     private Diagram loadDiagram(String diagramId) {
         return diagramRepository.findById(diagramId)
                 .orElseThrow(() -> ApiException.notFound("Diagram not found"));
+    }
+
+    private void markMatchingInvitationAccepted(String diagramId, String userId) {
+        userRepository.findById(userId).map(User::getEmail).ifPresent(email ->
+                diagramInvitationRepository.findByDiagramIdAndEmail(diagramId, email)
+                        .filter(inv -> inv.getStatus() == InvitationStatus.PENDING)
+                        .ifPresent(inv -> {
+                            inv.setStatus(InvitationStatus.ACCEPTED);
+                            inv.setAcceptedAt(Instant.now());
+                            diagramInvitationRepository.save(inv);
+                        }));
     }
 
     private DiagramAccess loadAccess(String diagramId, String accessId) {
@@ -241,7 +365,20 @@ public class AccessService {
                 fullName,
                 email,
                 access.getPermission() != null ? access.getPermission().name() : null,
-                access.getGrantedAt());
+                access.getGrantedAt(),
+                "ACTIVE");
+    }
+
+    private AccessDtos.AccessEntryDto toInvitationDto(DiagramInvitation invitation) {
+        return new AccessDtos.AccessEntryDto(
+                invitation.getId(),
+                invitation.getDiagramId(),
+                null,
+                "",
+                invitation.getEmail(),
+                invitation.getPermission() != null ? invitation.getPermission().name() : null,
+                invitation.getCreatedAt(),
+                invitation.getStatus().name());
     }
 
     private AccessPermission parsePermission(String raw) {

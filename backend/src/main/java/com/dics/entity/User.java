@@ -2,7 +2,10 @@ package com.dics.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -21,7 +24,23 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Column(nullable = true)
     private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AuthProvider authProvider = AuthProvider.LOCAL;
+
+    @Column(unique = true)
+    private String googleSubject;
+
+    @Lob
+    private String googleAccessToken;
+
+    @Lob
+    private String googleRefreshToken;
+
+    private Instant googleTokenExpiresAt;
 
     private Instant createdAt = Instant.now();
 
@@ -32,6 +51,7 @@ public class User {
         this.fullName = fullName;
         this.email = email;
         this.passwordHash = passwordHash;
+        this.authProvider = AuthProvider.LOCAL;
     }
 
     @PrePersist
@@ -71,6 +91,46 @@ public class User {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public AuthProvider getAuthProvider() {
+        return authProvider;
+    }
+
+    public void setAuthProvider(AuthProvider authProvider) {
+        this.authProvider = authProvider;
+    }
+
+    public String getGoogleSubject() {
+        return googleSubject;
+    }
+
+    public void setGoogleSubject(String googleSubject) {
+        this.googleSubject = googleSubject;
+    }
+
+    public String getGoogleAccessToken() {
+        return googleAccessToken;
+    }
+
+    public void setGoogleAccessToken(String googleAccessToken) {
+        this.googleAccessToken = googleAccessToken;
+    }
+
+    public String getGoogleRefreshToken() {
+        return googleRefreshToken;
+    }
+
+    public void setGoogleRefreshToken(String googleRefreshToken) {
+        this.googleRefreshToken = googleRefreshToken;
+    }
+
+    public Instant getGoogleTokenExpiresAt() {
+        return googleTokenExpiresAt;
+    }
+
+    public void setGoogleTokenExpiresAt(Instant googleTokenExpiresAt) {
+        this.googleTokenExpiresAt = googleTokenExpiresAt;
     }
 
     public Instant getCreatedAt() {

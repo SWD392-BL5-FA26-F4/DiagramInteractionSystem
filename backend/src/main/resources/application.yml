@@ -22,8 +22,23 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
 
 app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/api/auth/google/callback}
+  mail:
+    from: ${MAIL_FROM:no-reply@dics.local}
   jwt:
     # HS256 secret (>= 32 bytes). ALWAYS override via env in production.
     secret: ${JWT_SECRET:dev-only-change-me-in-production-0123456789abcdef}

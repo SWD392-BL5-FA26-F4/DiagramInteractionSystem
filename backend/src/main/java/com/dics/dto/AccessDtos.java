@@ -26,7 +26,8 @@ public final class AccessDtos {
             String fullName,
             String email,
             String permission,
-            Instant grantedAt) {
+            Instant grantedAt,
+            String status) {
     }
 
     public record ShareLinkDto(
@@ -42,6 +43,10 @@ public final class AccessDtos {
     }
 
     public record RedeemRequest(
+            @NotBlank String token) {
+    }
+
+    public record InvitationRedeemRequest(
             @NotBlank String token) {
     }
 

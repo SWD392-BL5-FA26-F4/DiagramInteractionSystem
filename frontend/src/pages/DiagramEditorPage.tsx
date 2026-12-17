@@ -692,19 +692,20 @@ export default function DiagramEditorPage() {
     try {
       await deleteShareLink(diagramId)
       setShareLink(null)
+      setDetail(await getDiagram(diagramId))
     } catch (err) {
       setErrorBanner(apiErrorMessage(err, 'Failed to revoke share link'))
     }
   }
 
   function shareUrl(): string {
-    if (!shareLink) return ''
-    if (shareLink.sharePath) {
+    if (!activeShareToken) return ''
+    if (shareLink?.sharePath) {
       return shareLink.sharePath.startsWith('http')
         ? shareLink.sharePath
         : `${window.location.origin}${shareLink.sharePath.startsWith('/') ? '' : '/'}${shareLink.sharePath}`
     }
-    return `${window.location.origin}/share/${shareLink.token}`
+    return `${window.location.origin}/share/${activeShareToken}`
   }
 
   async function handleCopyShare() {
@@ -714,6 +715,18 @@ export default function DiagramEditorPage() {
       setErrorBanner('Copy failed — select the link and copy manually.')
     }
   }
+
+  async function handleCopyInviteCode() {
+    if (!activeShareToken) return
+    try {
+      await navigator.clipboard.writeText(activeShareToken)
+    } catch {
+      setErrorBanner('Copy failed - select the code and copy manually.')
+    }
+  }
+
+  const activeShareToken = shareLink?.token ?? detail?.shareToken ?? null
+  const activeSharePermission = shareLink?.permission ?? detail?.sharePermission ?? null
 
   // --- versions ---
   async function reloadVersions() {
@@ -1142,6 +1155,9 @@ export default function DiagramEditorPage() {
                           Grant
                         </button>
                       </div>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        They will receive a sharing email. Existing users get access immediately; new emails receive an invitation link.
+                      </p>
                     </div>
                     <div>
                       <h4 className="mb-1 text-xs font-medium">Existing access</h4>
@@ -1151,8 +1167,11 @@ export default function DiagramEditorPage() {
                         <ul className="space-y-1.5">
                           {accessList.map((a) => (
                             <li key={a.accessId} className="rounded border border-slate-100 px-2 py-1.5 text-xs">
-                              <div className="font-medium">{a.fullName || a.email}</div>
-                              <div className="text-slate-500">{a.email}</div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-medium">{a.fullName || a.email}</span>
+                                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">{a.status}</span>
+                              </div>
+                              {a.fullName && <div className="text-slate-500">{a.email}</div>}
                               <div className="mt-1 flex items-center gap-1.5">
                                 <select
                                   className="rounded border px-1 py-0.5 text-xs"
@@ -1176,7 +1195,7 @@ export default function DiagramEditorPage() {
                       )}
                     </div>
                     <div>
-                      <h4 className="mb-1 text-xs font-medium">Share link</h4>
+                      <h4 className="mb-1 text-xs font-medium">General invite link or code</h4>
                       <div className="flex gap-1.5">
                         <select
                           className="rounded border px-1 py-1 text-xs"
@@ -1190,21 +1209,26 @@ export default function DiagramEditorPage() {
                           Create link
                         </button>
                       </div>
-                      {shareLink ? (
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        General invitations do not grant access until the recipient opens the link or enters the code.
+                      </p>
+                      {activeShareToken ? (
                         <div className="mt-2 space-y-1.5">
                           <input className="w-full rounded border px-2 py-1 text-xs" readOnly value={shareUrl()} />
+                          <input className="w-full rounded border px-2 py-1 font-mono text-xs" readOnly value={activeShareToken} />
                           <div className="flex gap-1.5">
                             <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => void handleCopyShare()}>
                               Copy link
                             </button>
+                            <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => void handleCopyInviteCode()}>
+                              Copy code
+                            </button>
                             <button type="button" className="rounded border border-red-200 px-1.5 py-0.5 text-red-600" onClick={() => void handleDeleteShareLink()}>
-                              Revoke link
+                              Revoke
                             </button>
                           </div>
-                          <p className="text-[11px] text-slate-400">Permission: {shareLink.permission}</p>
+                          <p className="text-[11px] text-slate-400">Permission: {activeSharePermission}</p>
                         </div>
-                      ) : detail.shareToken ? (
-                        <p className="mt-1 text-[11px] text-slate-400">A link already exists ({detail.sharePermission ?? ''}). Create a new one to replace it.</p>
                       ) : null}
                     </div>
                   </>
